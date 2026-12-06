@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "group": "MXX",
+  "owner": "Prénom Nom",
+  "binary": "traitimg-mXX",
+  "language": "c",
+  "algorithms": [
+    {
+      "id": "exemple_algo",
+      "label": "Algorithme d'exemple",
+      "chapter": 3,
+      "summary": "Description courte de ce que fait l'algorithme (1-2 phrases).",
+      "status": "obligatoire",
+      "input": "gray",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image résultat"
+        }
+      ],
+      "params": [
+        {
+          "name": "ksize",
+          "label": "Taille du noyau",
+          "type": "int",
+          "default": 3,
+          "min": 3,
+          "max": 15,
+          "step": 2
+        }
+      ]
+    }
+  ]
+}

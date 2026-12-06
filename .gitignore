@@ -1,0 +1,37 @@
+# Binaires compilés
+bin/
+target/
+*.o
+*.exe
+*.out
+*.so
+*.dylib
+
+# Fichiers temporaires
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Dossiers de build
+build/
+dist/
+
+# Logs
+*.log
+
+# Dossiers de travail temporaires
+work/
+tmp/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Registry généré (ne pas éditer manuellement)
+registry.json
+
+# Images de test générées
+algos/*/tests/output/
