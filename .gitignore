@@ -35,3 +35,24 @@ registry.json
 
 # Images de test générées
 algos/*/tests/output/
+
+# Application web
+app/backend/__pycache__/
+app/backend/*.pyc
+app/backend/.env
+app/backend/venv/
+app/backend/env/
+
+app/frontend/node_modules/
+app/frontend/dist/
+app/frontend/.vite/
+
+app/database/*.db
+app/database/*.db-journal
+
+app/uploads/
+app/workdir/
+app/results/
+
+# Logs app
+app/backend/logs/
