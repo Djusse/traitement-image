@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "group": "M01",
+  "owner": "Delta",
+  "binary": "traitimg-m01",
+  "language": "c",
+  "algorithms": [
+    {
+      "id": "info",
+      "label": "Informations sur l'image",
+      "chapter": 1,
+      "summary": "Renvoie les métadonnées de l'image : dimensions, canaux, min/max, taille mémoire.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "info.json",
+          "type": "json",
+          "label": "Métadonnées"
+        }
+      ],
+      "params": []
+    },
+    {
+      "id": "histogram",
+      "label": "Histogramme",
+      "chapter": 2,
+      "summary": "Calcule l'histogramme 256 bins et l'histogramme cumulé du canal demandé.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "histogram.json",
+          "type": "json",
+          "label": "Histogramme"
+        }
+      ],
+      "params": [
+        {
+          "name": "channel",
+          "label": "Canal",
+          "type": "enum",
+          "values": ["gray", "r", "g", "b"],
+          "default": "gray"
+        }
+      ]
+    },
+    {
+      "id": "stats",
+      "label": "Statistiques globales",
+      "chapter": 2,
+      "summary": "Statistiques globales : moyenne, min, max, écart-type, médiane, dynamique.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "stats.json",
+          "type": "json",
+          "label": "Statistiques"
+        }
+      ],
+      "params": [
+        {
+          "name": "channel",
+          "label": "Canal",
+          "type": "enum",
+          "values": ["gray", "r", "g", "b"],
+          "default": "gray"
+        }
+      ]
+    },
+    {
+      "id": "gray_from_rgb",
+      "label": "Conversion RGB → Gris",
+      "chapter": 2,
+      "summary": "Convertit une image couleur en niveaux de gris (BT.601), ou identité si déjà grise.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image en niveaux de gris"
+        }
+      ],
+      "params": []
+    },
+    {
+      "id": "channel_extract",
+      "label": "Extraction de canal",
+      "chapter": 2,
+      "summary": "Extrait un canal R, G ou B d'une image couleur.",
+      "status": "obligatoire",
+      "input": "rgb",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Canal extrait"
+        }
+      ],
+      "params": [
+        {
+          "name": "channel",
+          "label": "Canal",
+          "type": "enum",
+          "values": ["r", "g", "b"],
+          "default": "r"
+        }
+      ]
+    },
+    {
+      "id": "quantize",
+      "label": "Quantification",
+      "chapter": 1,
+      "summary": "Réduit le nombre de niveaux de gris à 2^bits puis réétale sur 0-255.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image quantifiée"
+        }
+      ],
+      "params": [
+        {
+          "name": "bits",
+          "label": "Nombre de bits",
+          "type": "int",
+          "default": 4,
+          "min": 1,
+          "max": 8,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "downsample",
+      "label": "Sous-échantillonnage",
+      "chapter": 1,
+      "summary": "Sous-échantillonne en gardant 1 pixel sur factor (dimensions ceil(w/f) × ceil(h/f)).",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image sous-échantillonnée",
+          "geometry": "free"
+        }
+      ],
+      "params": [
+        {
+          "name": "factor",
+          "label": "Facteur",
+          "type": "int",
+          "default": 2,
+          "min": 1,
+          "max": 16,
+          "step": 1
+        }
+      ]
+    }
+  ]
+}
