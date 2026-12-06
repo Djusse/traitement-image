@@ -1,0 +1,11 @@
+[package]
+name = "traitimg_m01"
+version = "1.0.0"
+edition = "2024"
+authors = ["Delta"]
+
+[[bin]]
+name = "traitimg-m01-rs"
+path = "src/main.rs"
+
+[dependencies]

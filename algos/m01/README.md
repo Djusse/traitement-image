@@ -2,7 +2,7 @@
 
 **Responsable** : Delta  
 **Langage** : C et Rust (les deux versions)  
-**Statut** : ✅ **Version C complète** (7/7 algorithmes obligatoires)
+**Statut** : ✅ **Version C complète** (7/7 algorithmes obligatoires) | 🚧 **Version Rust en cours**
 
 ## 📋 Algorithmes
 
@@ -100,10 +100,12 @@ cat /tmp/result/info.json
 - `shared/imgio/imgio.{h,c}` : bibliothèque I/O complète
 - `shared/images/*.p{gm,pm}` : images de test
 
-### Version Rust (prochaine étape)
-- Port du code C vers Rust
-- Respect strict de l'interface CLI
-- Performances équivalentes ou meilleures
+### Version Rust (en cours d'installation)
+- Structure Cargo créée dans `rust/`
+- Code source `imgio.rs` et `main.rs` prêts
+- **Bloqué** : installation rustup très lente (~5% après 10min)
+- **TODO** : Finaliser installation, compiler, tester
+- Sera implémenté dans un prochain commit
 
 ## 📅 Journal de développement
 
