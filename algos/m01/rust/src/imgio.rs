@@ -1,6 +1,6 @@
 /// Module de lecture/écriture d'images PGM/PPM
 use std::fs::File;
-use std::io::{self, BufRead, BufReader, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::Path;
 
 #[derive(Debug, Clone)]

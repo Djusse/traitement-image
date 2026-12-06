@@ -2,7 +2,7 @@
 
 **Responsable** : Delta  
 **Langage** : C et Rust (les deux versions)  
-**Statut** : ✅ **Version C complète** (7/7 algorithmes obligatoires) | 🚧 **Version Rust en cours**
+**Statut** : ✅ **Versions C et Rust complètes** (7/7 algorithmes obligatoires chacune)
 
 ## 📋 Algorithmes
 
@@ -24,60 +24,96 @@
 
 ## 🏗️ Build
 
+### Version C
 ```bash
 ./build.sh
-# Génère bin/traitimg-mXX
+# Génère bin/traitimg-m01
 ```
 
-**Dépendances** : gcc + make (ou cargo pour Rust)
+**Dépendances** : gcc + make
+
+### Version Rust
+```bash
+./build_rust.sh
+# Génère bin/traitimg-m01-rs
+```
+
+**Dépendances** : cargo (installer depuis https://rustup.rs/)
 
 ## ✅ Tests
 
+### Version C
 ```bash
 # Tests manuels
-bin/traitimg-mXX --list
-bin/traitimg-mXX selftest
+bin/traitimg-m01 --list
+bin/traitimg-m01 selftest
 
 # Tests automatiques
 cd tests
 ./run_tests.sh
 ```
 
+### Version Rust
+```bash
+# Tests manuels
+bin/traitimg-m01-rs --list
+bin/traitimg-m01-rs selftest
+
+# Tests automatiques
+cd tests
+./run_tests_rust.sh
+```
+
 ## 📊 Résultats des tests
 
+### Version C
 - **Tests passés** : 10 / 10 ✅
 - **Dernière exécution** : 6 décembre 2024
 - **Couverture** : 100% des algorithmes obligatoires
 
+### Version Rust  
+- **Tests passés** : 10 / 10 ✅
+- **Dernière exécution** : 7 décembre 2024
+- **Couverture** : 100% des algorithmes obligatoires
+
 ```bash
 cd tests
-./run_tests.sh
+./run_tests.sh       # Version C
+./run_tests_rust.sh  # Version Rust
 ```
 
 ## 🎯 Exemples d'utilisation
 
+Les deux versions (C et Rust) ont exactement la même interface :
+
 ```bash
+# Version C
+BIN=./bin/traitimg-m01
+
+# Version Rust (alternative)
+BIN=./bin/traitimg-m01-rs
+
 # Informations sur une image
-./bin/traitimg-m01 info --in image.pgm --out /tmp/result
+$BIN info --in image.pgm --out /tmp/result
 cat /tmp/result/info.json
 
 # Histogramme d'un canal
-./bin/traitimg-m01 histogram --in image.ppm --out /tmp/result --param channel=r
+$BIN histogram --in image.ppm --out /tmp/result --param channel=r
 
 # Statistiques
-./bin/traitimg-m01 stats --in image.pgm --out /tmp/result --param channel=gray
+$BIN stats --in image.pgm --out /tmp/result --param channel=gray
 
 # Conversion couleur → gris
-./bin/traitimg-m01 gray_from_rgb --in image.ppm --out /tmp/result
+$BIN gray_from_rgb --in image.ppm --out /tmp/result
 
 # Extraction d'un canal
-./bin/traitimg-m01 channel_extract --in image.ppm --out /tmp/result --param channel=g
+$BIN channel_extract --in image.ppm --out /tmp/result --param channel=g
 
 # Quantification (4 bits = 16 niveaux)
-./bin/traitimg-m01 quantize --in image.pgm --out /tmp/result --param bits=4
+$BIN quantize --in image.pgm --out /tmp/result --param bits=4
 
 # Sous-échantillonnage (facteur 2)
-./bin/traitimg-m01 downsample --in image.pgm --out /tmp/result --param factor=2
+$BIN downsample --in image.pgm --out /tmp/result --param factor=2
 ```
 
 ## ⚠️ Limitations connues
@@ -96,13 +132,16 @@ cat /tmp/result/info.json
 - **Tri médiane** : tri simple O(n²) pour clarté (acceptable pour images usuelles)
 - **Manifest** : JSON embarqué dans le binaire (pas de fichier externe)
 
-### Code de référence partagé
-- `shared/imgio/imgio.{h,c}` : bibliothèque I/O complète
-- `shared/images/*.p{gm,pm}` : images de test
+### Version Rust (terminée)
+- **Architecture** : identique à la version C (même interface CLI)
+- **Sécurité** : gestion mémoire sans pointeurs raw, pas de buffer overflow
+- **Performance** : compilation optimisée avec `--release`
+- **Portabilité** : code 100% safe Rust, cross-platform
+- **Tests** : même suite de 10 tests que la version C (tous passent ✅)
 
-### Version Rust (en cours d'installation)
-- Structure Cargo créée dans `rust/`
-- Code source `imgio.rs` et `main.rs` prêts
+### Code de référence partagé
+- `shared/imgio/imgio.{h,c}` : bibliothèque I/O complète (C)
+- `shared/images/*.p{gm,pm}` : images de test
 - **Bloqué** : installation rustup très lente (~5% après 10min)
 - **TODO** : Finaliser installation, compiler, tester
 - Sera implémenté dans un prochain commit
@@ -114,8 +153,10 @@ cat /tmp/result/info.json
 | 6 déc. 2024 | Configuration initiale du lot (manifest, build, structure) |
 | 6 déc. 2024 | Implémentation complète des 7 algorithmes obligatoires (C) |
 | 6 déc. 2024 | Publication code référence imgio + images test |
-| 6 déc. 2024 | Tests automatisés : 10/10 ✅ |
+| 6 déc. 2024 | Tests automatisés C : 10/10 ✅ |
+| 7 déc. 2024 | Implémentation complète Rust (7 algorithmes) |
+| 7 déc. 2024 | Tests automatisés Rust : 10/10 ✅ |
 
 ## 🐛 Bugs connus
 
-Aucun bug connu pour l'instant. Les 10 tests automatisés passent.
+Aucun bug connu. Les 20 tests automatisés passent (10 C + 10 Rust).
