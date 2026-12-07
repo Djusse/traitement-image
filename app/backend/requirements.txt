@@ -1,0 +1,12 @@
+# Backend Flask de l'interface web — Python >= 3.10
+# Installation :
+#   python3 -m venv venv && source venv/bin/activate
+#   pip install -r requirements.txt
+#
+# Les bornes restent souples pour fonctionner avec les versions récentes
+# de Python (3.12+ / 3.14) tout en gardant les API utilisées stables.
+
+Flask>=3.0,<4
+flask-cors>=4.0,<7
+Pillow>=10.1
+numpy>=1.26

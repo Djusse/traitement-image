@@ -1,0 +1,106 @@
+[
+  {
+    "name": "info — image grise",
+    "algo": "info",
+    "input": "tests/images/test_gray.pgm",
+    "params": {},
+    "expected": { "info.json": "tests/expected/info_gray_info.json" },
+    "tolerance": 0
+  },
+  {
+    "name": "info — image couleur",
+    "algo": "info",
+    "input": "tests/images/test_color.ppm",
+    "params": {},
+    "expected": { "info.json": "tests/expected/info_color_info.json" },
+    "tolerance": 0
+  },
+  {
+    "name": "histogram — canal gray",
+    "algo": "histogram",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "channel": "gray" },
+    "expected": { "histogram.json": "tests/expected/histogram_gray_histogram.json" },
+    "tolerance": 0
+  },
+  {
+    "name": "histogram — canal r",
+    "algo": "histogram",
+    "input": "tests/images/test_color.ppm",
+    "params": { "channel": "r" },
+    "expected": { "histogram.json": "tests/expected/histogram_r_histogram.json" },
+    "tolerance": 0
+  },
+  {
+    "name": "stats — image grise",
+    "algo": "stats",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "channel": "gray" },
+    "expected": { "stats.json": "tests/expected/stats_gray_stats.json" },
+    "tolerance": 0
+  },
+  {
+    "name": "stats — image couleur (gray)",
+    "algo": "stats",
+    "input": "tests/images/test_color.ppm",
+    "params": { "channel": "gray" },
+    "expected": { "stats.json": "tests/expected/stats_color_stats.json" },
+    "tolerance": 0
+  },
+  {
+    "name": "gray_from_rgb — couleur",
+    "algo": "gray_from_rgb",
+    "input": "tests/images/test_color.ppm",
+    "params": {},
+    "expected": { "result.pgm": "tests/expected/gray_from_rgb_result.pgm" },
+    "tolerance": 1
+  },
+  {
+    "name": "channel_extract — canal r",
+    "algo": "channel_extract",
+    "input": "tests/images/test_color.ppm",
+    "params": { "channel": "r" },
+    "expected": { "result.pgm": "tests/expected/channel_r_result.pgm" },
+    "tolerance": 0
+  },
+  {
+    "name": "channel_extract — canal g",
+    "algo": "channel_extract",
+    "input": "tests/images/test_color.ppm",
+    "params": { "channel": "g" },
+    "expected": { "result.pgm": "tests/expected/channel_g_result.pgm" },
+    "tolerance": 0
+  },
+  {
+    "name": "quantize — bits=2",
+    "algo": "quantize",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "bits": 2 },
+    "expected": { "result.pgm": "tests/expected/quantize_bits2_result.pgm" },
+    "tolerance": 0
+  },
+  {
+    "name": "quantize — bits=6",
+    "algo": "quantize",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "bits": 6 },
+    "expected": { "result.pgm": "tests/expected/quantize_bits6_result.pgm" },
+    "tolerance": 0
+  },
+  {
+    "name": "downsample — facteur 2",
+    "algo": "downsample",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "factor": 2 },
+    "expected": { "result.pgm": "tests/expected/downsample_f2_result.pgm" },
+    "tolerance": 0
+  },
+  {
+    "name": "downsample — facteur 3",
+    "algo": "downsample",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "factor": 3 },
+    "expected": { "result.pgm": "tests/expected/downsample_f3_result.pgm" },
+    "tolerance": 0
+  }
+]

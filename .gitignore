@@ -56,3 +56,6 @@ app/results/
 
 # Logs app
 app/backend/logs/
+
+# Fichiers d'évaluation personnels
+EVALUATION_IMPLEMENTATION_WEB.md

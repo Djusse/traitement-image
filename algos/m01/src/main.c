@@ -200,17 +200,21 @@ static int algo_stats(const Image *im, const char *out_dir, Param *ps, int np) {
     }
     double stddev = sqrt(var_sum / n);
     
-    /* Médiane (tri simple) */
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = i + 1; j < n; j++) {
-            if (values[i] > values[j]) {
-                int tmp = values[i];
-                values[i] = values[j];
-                values[j] = tmp;
-            }
-        }
+    /* Médiane via histogramme 256 bins : O(n) au lieu de O(n²).
+       Les valeurs sont dans 0..255, le résultat est identique au tri. */
+    int hist[256] = {0};
+    for (int i = 0; i < n; i++) {
+        hist[values[i] & 0xFF]++;
     }
-    double median = (n % 2 == 0) ? (values[n/2-1] + values[n/2]) / 2.0 : values[n/2];
+    int target_lo = (n - 1) / 2;
+    int target_hi = n / 2;
+    int cumulative = 0, v_lo = 0, v_hi = 0;
+    for (int v = 0; v < 256; v++) {
+        if (cumulative <= target_lo && target_lo < cumulative + hist[v]) v_lo = v;
+        if (cumulative <= target_hi && target_hi < cumulative + hist[v]) v_hi = v;
+        cumulative += hist[v];
+    }
+    double median = (v_lo + v_hi) / 2.0;
     
     free(values);
     

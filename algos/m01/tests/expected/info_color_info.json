@@ -1,0 +1,9 @@
+{
+  "width": 4,
+  "height": 4,
+  "channels": 3,
+  "type": "rgb",
+  "min": 0,
+  "max": 255,
+  "size_bytes": 48
+}
