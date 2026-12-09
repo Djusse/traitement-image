@@ -7,3 +7,5 @@ expect_code 2 "convolve : bool invalide"           convolve --in "$IMG" --out "$
 expect_code 2 "convolve : bord inconnu"            convolve --in "$IMG" --out "$TMP/e" --param border=wrap
 expect_code 2 "mean : ksize pair"                  mean --in "$IMG" --out "$TMP/e" --param ksize=6
 expect_code 2 "mean : ksize non entier"            mean --in "$IMG" --out "$TMP/e" --param ksize=3.5
+expect_code 2 "gaussian : sigma hors bornes"       gaussian --in "$IMG" --out "$TMP/e" --param sigma=20
+expect_code 2 "gaussian : sigma non numérique"     gaussian --in "$IMG" --out "$TMP/e" --param sigma=abc

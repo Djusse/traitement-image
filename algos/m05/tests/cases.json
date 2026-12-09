@@ -68,5 +68,26 @@
       "result.pgm": "tests/expected/mean_k7.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "algo": "gaussian",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_k5_s1.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "gaussian",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "ksize": 13,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_k13_s2.pgm"
+    },
+    "tolerance": 0
   }
 ]

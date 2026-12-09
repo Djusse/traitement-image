@@ -35,6 +35,7 @@ typedef struct {
 static const Algo ALGOS[] = {
     { "convolve",           algo_convolve,           selftest_convolve },
     { "mean",              algo_mean,              selftest_mean },
+    { "gaussian",          algo_gaussian,          selftest_gaussian },
     { NULL, NULL, NULL }
 };
 

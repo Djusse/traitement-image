@@ -23,5 +23,7 @@ int algo_convolve(Params *ps, const Plane *in, Plane **out);
 int selftest_convolve(void);
 int algo_mean(Params *ps, const Plane *in, Plane **out);
 int selftest_mean(void);
+int algo_gaussian(Params *ps, const Plane *in, Plane **out);
+int selftest_gaussian(void);
 
 #endif
