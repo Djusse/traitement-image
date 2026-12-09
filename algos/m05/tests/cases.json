@@ -1,0 +1,247 @@
+[
+  {
+    "algo": "convolve",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/images/gray256.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "convolve",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "ksize": 3,
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "partial"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_box3_partial.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "convolve",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "ksize": 3,
+      "kernel": "-1,0,1,-2,0,2,-1,0,1",
+      "border": "mirror"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_sobelx_mirror.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "convolve",
+    "input": "tests/images/color128.ppm",
+    "params": {
+      "ksize": 5,
+      "kernel": "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "zero"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_box5_zero_color.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "convolve",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "preset": "sobel_x",
+      "border": "mirror"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_sobelx_mirror.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "convolve",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "preset": "gauss5"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_preset_gauss5.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "convolve",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "preset": "laplacian4",
+      "border": "replicate"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_preset_laplacian4.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "mean",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/mean_k3.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "mean",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "ksize": 7
+    },
+    "expected": {
+      "result.pgm": "tests/expected/mean_k7.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "gaussian",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_k5_s1.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "gaussian",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "ksize": 13,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_k13_s2.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "gaussian_separable",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_k5_s1.pgm"
+    },
+    "tolerance": 1
+  },
+  {
+    "algo": "gaussian_separable",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "ksize": 13,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_k13_s2.pgm"
+    },
+    "tolerance": 1
+  },
+  {
+    "algo": "gaussian_separable",
+    "input": "tests/images/color128.ppm",
+    "params": {
+      "ksize": 9,
+      "sigma": 1.5
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_separable_k9_s1.5_color.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "sharpen",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/sharpen_a1_k5_s1.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "sharpen",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "amount": 2.5,
+      "ksize": 9,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/sharpen_a2.5_k9_s2.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "sharpen",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "amount": 0
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray256.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "emboss",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/emboss.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "emboss",
+    "input": "tests/images/color128.ppm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/emboss_color.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "filter_rgb",
+    "input": "tests/images/color128.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/filter_rgb_gaussian.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "filter_rgb",
+    "input": "tests/images/color128.ppm",
+    "params": {
+      "filter": "sharpen",
+      "amount": 2.0,
+      "ksize": 7,
+      "sigma": 1.5
+    },
+    "expected": {
+      "result.ppm": "tests/expected/filter_rgb_sharpen.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "filter_rgb",
+    "input": "tests/images/color128.ppm",
+    "params": {
+      "filter": "convolve",
+      "preset": "identity"
+    },
+    "expected": {
+      "result.ppm": "tests/images/color128.ppm"
+    },
+    "tolerance": 0
+  }
+]

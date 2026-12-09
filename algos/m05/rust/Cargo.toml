@@ -1,0 +1,15 @@
+[package]
+name = "traitimg_m05"
+version = "1.0.0"
+edition = "2021"
+authors = ["Darelle Hapket"]
+description = "Lot M05 — convolution et filtres linéaires (version Rust)"
+
+[[bin]]
+name = "traitimg-m05-rs"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
