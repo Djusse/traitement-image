@@ -2,6 +2,7 @@
 
 pub mod convolve;
 pub mod gaussian;
+pub mod gaussian_separable;
 pub mod mean;
 
 use crate::imgio::Image;
@@ -34,6 +35,7 @@ pub const ALGOS: &[Algo] = &[
     Algo { id: "convolve", kind: Kind::Gray(convolve::run), selftest: convolve::selftest },
     Algo { id: "mean", kind: Kind::Gray(mean::run), selftest: mean::selftest },
     Algo { id: "gaussian", kind: Kind::Gray(gaussian::run), selftest: gaussian::selftest },
+    Algo { id: "gaussian_separable", kind: Kind::Gray(gaussian_separable::run), selftest: gaussian_separable::selftest },
 ];
 
 pub fn find(id: &str) -> Option<&'static Algo> {

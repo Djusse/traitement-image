@@ -29,6 +29,18 @@ pub fn kernel_2d(ksize: usize, sigma: f64) -> Vec<f64> {
     k
 }
 
+/// Noyau 1D : g(u) = exp(−u²/(2σ²)), normalisé à 1 (G(u,v) = g(u)·g(v)).
+pub fn kernel_1d(ksize: usize, sigma: f64) -> Vec<f64> {
+    let c = ((ksize - 1) / 2) as i64;
+    let mut k: Vec<f64> = (-c..=c).map(|u| (-((u * u) as f64) / (2.0 * sigma * sigma)).exp()).collect();
+    let mut sum = 0.0;
+    for v in &k {
+        sum += v;
+    }
+    k.iter_mut().for_each(|x| *x /= sum);
+    k
+}
+
 /// Filtre gaussien 2D (bord replicate).
 pub fn filter_2d(input: &Plane, ksize: usize, sigma: f64) -> Plane {
     conv2d(input, &kernel_2d(ksize, sigma), ksize, ksize, BORDER_REPLICATE)
