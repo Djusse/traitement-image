@@ -1,5 +1,7 @@
 //! Table des algorithmes du lot (un fichier par algorithme, comme en C).
 
+pub mod convolve;
+
 use crate::imgio::Image;
 use crate::params::Params;
 use crate::plane::Plane;
@@ -26,7 +28,9 @@ pub struct Algo {
     pub selftest: SelftestFn,
 }
 
-pub const ALGOS: &[Algo] = &[];
+pub const ALGOS: &[Algo] = &[
+    Algo { id: "convolve", kind: Kind::Gray(convolve::run), selftest: convolve::selftest },
+];
 
 pub fn find(id: &str) -> Option<&'static Algo> {
     ALGOS.iter().find(|a| a.id == id)

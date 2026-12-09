@@ -7,6 +7,7 @@
 //! stdout ne contient qu'UNE ligne JSON ; tout le reste va sur stderr.
 
 mod algos;
+mod conv;
 #[allow(dead_code)] // copie conforme du code de référence (get_border non utilisé)
 mod imgio;
 mod params;

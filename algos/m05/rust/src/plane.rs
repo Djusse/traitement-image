@@ -3,7 +3,7 @@
 
 use crate::imgio::Image;
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Debug)]
 pub struct Plane {
     pub w: usize,
     pub h: usize,
