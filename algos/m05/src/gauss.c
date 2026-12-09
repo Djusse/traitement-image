@@ -22,6 +22,16 @@ void gauss_kernel_2d(double *k, int ksize, double sigma) {
     for (int i = 0; i < ksize * ksize; i++) k[i] /= sum;
 }
 
+void gauss_kernel_1d(double *k, int ksize, double sigma) {
+    const int c = (ksize - 1) / 2;
+    double sum = 0.0;
+    for (int u = -c; u <= c; u++) {
+        k[u + c] = exp(-(double)(u * u) / (2.0 * sigma * sigma));
+        sum += k[u + c];
+    }
+    for (int i = 0; i < ksize; i++) k[i] /= sum;
+}
+
 Plane *gauss_filter_2d(const Plane *in, int ksize, double sigma) {
     double k[GAUSS_KMAX * GAUSS_KMAX];
     gauss_kernel_2d(k, ksize, sigma);

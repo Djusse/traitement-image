@@ -89,5 +89,38 @@
       "result.pgm": "tests/expected/gaussian_k13_s2.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "algo": "gaussian_separable",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_k5_s1.pgm"
+    },
+    "tolerance": 1
+  },
+  {
+    "algo": "gaussian_separable",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "ksize": 13,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_k13_s2.pgm"
+    },
+    "tolerance": 1
+  },
+  {
+    "algo": "gaussian_separable",
+    "input": "tests/images/color128.ppm",
+    "params": {
+      "ksize": 9,
+      "sigma": 1.5
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_separable_k9_s1.5_color.pgm"
+    },
+    "tolerance": 0
   }
 ]

@@ -74,7 +74,8 @@ for n, case in enumerate(cases):
     for produced, expected in case["expected"].items():
         p = os.path.join(out, produced)
         if mode == "--regen":
-            if expected.startswith("tests/expected/"):
+            # ne régénère que les références propres au cas (tolérance 0, sous tests/expected/)
+            if expected.startswith("tests/expected/") and case.get("tolerance", 0) == 0:
                 shutil.copyfile(p, expected)
             continue
         if not os.path.isfile(expected):

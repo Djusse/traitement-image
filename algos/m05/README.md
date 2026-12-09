@@ -19,6 +19,7 @@ tests/run_tests.sh         # cas de tests/cases.json + cas d'erreur du contrat
 | `convolve` | obligatoire | Corrélation 2D avec un noyau saisi (CSV ligne par ligne) ; normalisation optionnelle ; bords `zero`, `replicate`, `mirror`, `partial`. | `ksize` 3–15 impair (3), `kernel` (identité), `normalize` (false), `border` (replicate) |
 | `mean` | obligatoire | Filtre moyenneur : coefficients `1/k²`, bord replicate. | `ksize` 3–15 impair (3) |
 | `gaussian` | obligatoire | Filtre gaussien 2D, noyau `exp(−(u²+v²)/(2σ²))` normalisé à 1, bord replicate. | `ksize` 3–31 impair (5), `sigma` 0.1–10 (1.0) |
+| `gaussian_separable` | obligatoire | Même gaussienne en deux passes 1D (horizontale puis verticale) ; testé égal à `gaussian` à ±1 près. | `ksize` 3–31 impair (5), `sigma` 0.1–10 (1.0) |
 
 ## Exemples
 
