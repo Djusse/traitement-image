@@ -33,6 +33,7 @@ typedef struct {
 } Algo;
 
 static const Algo ALGOS[] = {
+    { "convolve",           algo_convolve,           selftest_convolve },
     { NULL, NULL, NULL }
 };
 

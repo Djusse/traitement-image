@@ -74,7 +74,9 @@ for n, case in enumerate(cases):
     for produced, expected in case["expected"].items():
         p = os.path.join(out, produced)
         if mode == "--regen":
-            shutil.copyfile(p, expected); continue
+            if expected.startswith("tests/expected/"):
+                shutil.copyfile(p, expected)
+            continue
         if not os.path.isfile(expected):
             problems.append(f"référence absente {expected}"); continue
         ma, wa, ha, a = read_pnm(p)

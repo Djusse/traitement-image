@@ -1,1 +1,7 @@
 # Cas d'erreur spécifiques (sourcé par run_tests.sh : expect_code, IMG, TMP disponibles)
+expect_code 2 "convolve : ksize pair"              convolve --in "$IMG" --out "$TMP/e" --param ksize=4
+expect_code 2 "convolve : ksize hors bornes"       convolve --in "$IMG" --out "$TMP/e" --param ksize=17
+expect_code 2 "convolve : mauvais nombre de coefs" convolve --in "$IMG" --out "$TMP/e" --param ksize=5
+expect_code 2 "convolve : coefficient non numérique" convolve --in "$IMG" --out "$TMP/e" --param kernel=0,0,0,0,a,0,0,0,0
+expect_code 2 "convolve : bool invalide"           convolve --in "$IMG" --out "$TMP/e" --param normalize=oui
+expect_code 2 "convolve : bord inconnu"            convolve --in "$IMG" --out "$TMP/e" --param border=wrap

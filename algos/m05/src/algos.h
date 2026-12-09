@@ -18,4 +18,8 @@ typedef int (*SelftestFn)(void);
  * retourne 0 si cond est vraie, 1 sinon. */
 int st_check(int cond, const char *what);
 
+/* Algorithmes du lot (un fichier src/algo_<id>.c chacun) */
+int algo_convolve(Params *ps, const Plane *in, Plane **out);
+int selftest_convolve(void);
+
 #endif

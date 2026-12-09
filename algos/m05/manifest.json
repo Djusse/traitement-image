@@ -4,5 +4,28 @@
   "owner": "Darelle Hapket",
   "binary": "traitimg-m05",
   "language": "c",
-  "algorithms": []
+  "algorithms": [
+    {
+      "id": "convolve",
+      "label": "Convolution générique",
+      "chapter": 3,
+      "summary": "Applique un noyau arbitraire saisi par l'utilisateur (corrélation, masque non retourné). Cœur du chapitre 3 : tout filtre linéaire spatial est une convolution.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image convoluée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du noyau", "type": "int",
+          "default": 3, "min": 3, "max": 15, "step": 2 },
+        { "name": "kernel", "label": "Coefficients (ksize×ksize, ligne par ligne, séparés par des virgules)", "type": "string",
+          "default": "0,0,0,0,1,0,0,0,0" },
+        { "name": "normalize", "label": "Normaliser par la somme des coefficients", "type": "bool",
+          "default": false },
+        { "name": "border", "label": "Gestion des bords", "type": "enum",
+          "values": ["zero", "replicate", "mirror", "partial"], "default": "replicate" }
+      ],
+      "notes": "Image couleur convertie en gris (BT.601) avant filtrage. Bord partial : seule la partie du noyau dans l'image est utilisée, puis renormalisée si la somme du noyau est non nulle."
+    }
+  ]
 }
