@@ -12,7 +12,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-BIN=./bin/traitimg-m05
+BIN=${BIN:-./bin/traitimg-m05}   # BIN=./bin/traitimg-m05-rs pour tester la version Rust
 [ -x "$BIN" ] || { echo "binaire absent : lance ./build.sh" >&2; exit 1; }
 
 TMP=$(mktemp -d)

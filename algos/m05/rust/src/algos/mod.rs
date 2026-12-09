@@ -1,0 +1,39 @@
+//! Table des algorithmes du lot (un fichier par algorithme, comme en C).
+
+use crate::imgio::Image;
+use crate::params::Params;
+use crate::plane::Plane;
+
+/// Algorithme « gris » : plan -> plan (sortie result.pgm).
+/// `input == None` : validation des paramètres seule, retourne Ok(None).
+/// Erreur : code retour (2 paramètre, 5 mémoire), message dans `ps.err`.
+pub type AlgoFn = fn(&mut Params, Option<&Plane>) -> Result<Option<Plane>, i32>;
+
+/// Algorithme « couleur » : image RVB -> image RVB (sortie result.ppm).
+pub type RgbFn = fn(&mut Params, Option<&Image>) -> Result<Option<Image>, i32>;
+
+/// Auto-test : retourne le nombre d'échecs.
+pub type SelftestFn = fn() -> i32;
+
+pub enum Kind {
+    Gray(AlgoFn),
+    Rgb(RgbFn),
+}
+
+pub struct Algo {
+    pub id: &'static str,
+    pub kind: Kind,
+    pub selftest: SelftestFn,
+}
+
+pub const ALGOS: &[Algo] = &[];
+
+pub fn find(id: &str) -> Option<&'static Algo> {
+    ALGOS.iter().find(|a| a.id == id)
+}
+
+/// Affiche une ligne d'auto-test sur stderr ; retourne 0 si OK, 1 sinon.
+pub fn check(cond: bool, what: &str) -> i32 {
+    eprintln!("  [{}] {}", if cond { " OK " } else { "FAIL" }, what);
+    if cond { 0 } else { 1 }
+}
