@@ -52,3 +52,18 @@ src/plane.c     plan de calcul en double, conversions image <-> plan
 src/imgio.c     copie du code de référence shared/imgio (non modifiée)
 tests/          images, cas de test, sorties attendues, run_tests.sh
 ```
+
+## Tests
+
+- `bin/traitimg-m05 selftest` : round-trip imgio, puis pour chaque algorithme des valeurs calculées à la main (corrélation, 4 modes de bord, normalisation, symétrie du noyau gaussien, séparabilité, unsharp mask, relief) et le rejet des paramètres invalides.
+- `tests/run_tests.sh` : `--list` identique à `manifest.json`, 16 cas de `tests/cases.json` (sorties comparées à `tests/expected/` avec la tolérance du cas), et les codes d'erreur du contrat (2 et 3).
+- Les sorties de référence ont été vérifiées contre une implémentation Python indépendante (écart 0). `gaussian_separable` est comparé directement à la sortie de `gaussian` (tolérance ±1 du cahier ; en pratique identique à l'octet près).
+- Validé avec `tools/validate.py algos/m05` (11/11) et `tools/run_tests.py --only m05` (16/16).
+- Les images de test se régénèrent avec `python3 tests/gen_images.py`.
+
+## Limitations connues
+
+- Les images couleur sont converties en gris avant filtrage (sortie `result.pgm` imposée par le manifeste) ; pas de filtrage canal par canal.
+- `mean`, `gaussian`, `gaussian_separable`, `sharpen` et `emboss` utilisent le bord `replicate` (le cahier ne prévoit pas de paramètre `border` pour eux) ; seul `convolve` expose les 4 modes.
+- Taille de noyau maximale : 15 pour `convolve` et `mean`, 31 pour les filtres gaussiens. Pire cas mesuré sur 512×512 : ~0,3 s (gaussien 31×31).
+- `sharpen` avec une forte intensité amplifie aussi le bruit (comportement normal d'un passe-haut).
