@@ -1,6 +1,6 @@
 # M05 — Convolution et filtres linéaires
 
-**Responsable :** Darelle Hapket · **Langage :** C (C11, aucune dépendance) · **Chapitre du cours :** 3
+**Responsable :** Darelle Hapket · **Langages :** C (C11, binaire officiel du manifeste) et Rust (version équivalente) · **Chapitre du cours :** 3
 
 ## Compilation et tests
 
@@ -11,6 +11,16 @@ bin/traitimg-m05 --list    # manifeste JSON
 bin/traitimg-m05 selftest  # auto-tests (résumé sur stderr)
 tests/run_tests.sh         # cas de tests/cases.json + cas d'erreur du contrat
 ```
+
+### Version Rust
+
+```bash
+./build_rust.sh                                   # produit bin/traitimg-m05-rs (cargo, aucune crate externe)
+bin/traitimg-m05-rs selftest
+BIN=./bin/traitimg-m05-rs tests/run_tests.sh      # mêmes tests que la version C
+```
+
+La version Rust implémente les mêmes 7 algorithmes avec les mêmes opérations dans le même ordre : ses sorties sont **identiques à l'octet près** à celles de la version C (vérifié sur tous les cas de test, plus des cas limites : bords, noyaux 15×15 et 31×31, σ de 0.1 à 10, erreurs). Le binaire déclaré dans `manifest.json` (`"language": "c"`) reste la version C.
 
 ## Algorithmes
 
@@ -53,6 +63,8 @@ src/conv.c      moteur de corrélation 2D (4 modes de bord)
 src/algo_*.c    un fichier par algorithme (+ son auto-test)
 src/plane.c     plan de calcul en double, conversions image <-> plan
 src/imgio.c     copie du code de référence shared/imgio (non modifiée)
+rust/src/       version Rust : même découpage (main, params, plane, conv, gauss, algos/*.rs) ;
+                imgio.rs copié du cahier des charges §8.2 (non modifié)
 tests/          images, cas de test, sorties attendues, run_tests.sh
 ```
 
