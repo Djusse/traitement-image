@@ -1,6 +1,7 @@
 //! Table des algorithmes du lot (un fichier par algorithme, comme en C).
 
 pub mod convolve;
+pub mod gaussian;
 pub mod mean;
 
 use crate::imgio::Image;
@@ -32,6 +33,7 @@ pub struct Algo {
 pub const ALGOS: &[Algo] = &[
     Algo { id: "convolve", kind: Kind::Gray(convolve::run), selftest: convolve::selftest },
     Algo { id: "mean", kind: Kind::Gray(mean::run), selftest: mean::selftest },
+    Algo { id: "gaussian", kind: Kind::Gray(gaussian::run), selftest: gaussian::selftest },
 ];
 
 pub fn find(id: &str) -> Option<&'static Algo> {
