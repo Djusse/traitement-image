@@ -10,3 +10,5 @@ expect_code 2 "mean : ksize non entier"            mean --in "$IMG" --out "$TMP/
 expect_code 2 "gaussian : sigma hors bornes"       gaussian --in "$IMG" --out "$TMP/e" --param sigma=20
 expect_code 2 "gaussian : sigma non numérique"     gaussian --in "$IMG" --out "$TMP/e" --param sigma=abc
 expect_code 2 "gaussian_separable : ksize pair"    gaussian_separable --in "$IMG" --out "$TMP/e" --param ksize=8
+expect_code 2 "sharpen : amount hors bornes"       sharpen --in "$IMG" --out "$TMP/e" --param amount=6
+expect_code 2 "sharpen : ksize pair"               sharpen --in "$IMG" --out "$TMP/e" --param ksize=4

@@ -78,6 +78,26 @@
           "default": 1.0, "min": 0.1, "max": 10.0, "step": 0.1 }
       ],
       "notes": "Bord replicate. À comparer avec « Filtre gaussien » : résultat identique, calcul plus rapide. Image couleur convertie en gris (BT.601)."
+    },
+    {
+      "id": "sharpen",
+      "label": "Accentuation (masque flou)",
+      "chapter": 3,
+      "summary": "Filtre passe-haut spatial (unsharp mask) : out = in + amount·(in − gauss(in)). Rajoute les détails et contours retirés par le flou gaussien pour rendre l'image plus nette.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image accentuée" }
+      ],
+      "params": [
+        { "name": "amount", "label": "Intensité", "type": "float",
+          "default": 1.0, "min": 0.0, "max": 5.0, "step": 0.1 },
+        { "name": "ksize", "label": "Taille du noyau gaussien", "type": "int",
+          "default": 5, "min": 3, "max": 31, "step": 2 },
+        { "name": "sigma", "label": "Écart-type σ du flou", "type": "float",
+          "default": 1.0, "min": 0.1, "max": 10.0, "step": 0.1 }
+      ],
+      "notes": "Bord replicate pour le flou. Une intensité élevée amplifie aussi le bruit. Image couleur convertie en gris (BT.601)."
     }
   ]
 }

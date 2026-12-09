@@ -37,6 +37,7 @@ static const Algo ALGOS[] = {
     { "mean",              algo_mean,              selftest_mean },
     { "gaussian",          algo_gaussian,          selftest_gaussian },
     { "gaussian_separable",algo_gaussian_separable,selftest_gaussian_separable },
+    { "sharpen",           algo_sharpen,           selftest_sharpen },
     { NULL, NULL, NULL }
 };
 

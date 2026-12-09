@@ -122,5 +122,38 @@
       "result.pgm": "tests/expected/gaussian_separable_k9_s1.5_color.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "algo": "sharpen",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/sharpen_a1_k5_s1.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "sharpen",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "amount": 2.5,
+      "ksize": 9,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/sharpen_a2.5_k9_s2.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "sharpen",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "amount": 0
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray256.pgm"
+    },
+    "tolerance": 0
   }
 ]

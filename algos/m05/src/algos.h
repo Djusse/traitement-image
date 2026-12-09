@@ -27,5 +27,7 @@ int algo_gaussian(Params *ps, const Plane *in, Plane **out);
 int selftest_gaussian(void);
 int algo_gaussian_separable(Params *ps, const Plane *in, Plane **out);
 int selftest_gaussian_separable(void);
+int algo_sharpen(Params *ps, const Plane *in, Plane **out);
+int selftest_sharpen(void);
 
 #endif
