@@ -2,6 +2,7 @@
 
 pub mod convolve;
 pub mod emboss;
+pub mod filter_rgb;
 pub mod gaussian;
 pub mod gaussian_separable;
 pub mod mean;
@@ -40,6 +41,7 @@ pub const ALGOS: &[Algo] = &[
     Algo { id: "gaussian_separable", kind: Kind::Gray(gaussian_separable::run), selftest: gaussian_separable::selftest },
     Algo { id: "sharpen", kind: Kind::Gray(sharpen::run), selftest: sharpen::selftest },
     Algo { id: "emboss", kind: Kind::Gray(emboss::run), selftest: emboss::selftest },
+    Algo { id: "filter_rgb", kind: Kind::Rgb(filter_rgb::run), selftest: filter_rgb::selftest },
 ];
 
 pub fn find(id: &str) -> Option<&'static Algo> {
