@@ -208,5 +208,40 @@
       "result.pgm": "tests/expected/emboss_color.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "algo": "filter_rgb",
+    "input": "tests/images/color128.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/filter_rgb_gaussian.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "filter_rgb",
+    "input": "tests/images/color128.ppm",
+    "params": {
+      "filter": "sharpen",
+      "amount": 2.0,
+      "ksize": 7,
+      "sigma": 1.5
+    },
+    "expected": {
+      "result.ppm": "tests/expected/filter_rgb_sharpen.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "filter_rgb",
+    "input": "tests/images/color128.ppm",
+    "params": {
+      "filter": "convolve",
+      "preset": "identity"
+    },
+    "expected": {
+      "result.ppm": "tests/images/color128.ppm"
+    },
+    "tolerance": 0
   }
 ]

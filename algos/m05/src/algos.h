@@ -11,6 +11,9 @@
  * - Sinon alloue *out (même taille que in) et retourne 0, ou 5 si erreur mémoire. */
 typedef int (*AlgoFn)(Params *ps, const Plane *in, Plane **out);
 
+/* Variante couleur : image RVB -> image RVB (in == NULL : validation seule). */
+typedef int (*RgbFn)(Params *ps, const Image *in, Image **out);
+
 /* Auto-test d'un algorithme : retourne le nombre d'échecs. */
 typedef int (*SelftestFn)(void);
 
@@ -31,5 +34,7 @@ int algo_sharpen(Params *ps, const Plane *in, Plane **out);
 int selftest_sharpen(void);
 int algo_emboss(Params *ps, const Plane *in, Plane **out);
 int selftest_emboss(void);
+int algo_filter_rgb(Params *ps, const Image *in, Image **out);
+int selftest_filter_rgb(void);
 
 #endif

@@ -26,20 +26,24 @@
 /* Table des algorithmes du lot                                         */
 /* ------------------------------------------------------------------ */
 
+/* Un algorithme est soit « gris » (run : plan -> plan, sortie result.pgm),
+ * soit « couleur » (rgb_run : image RVB -> image RVB, sortie result.ppm). */
 typedef struct {
     const char *id;
     AlgoFn      run;
     SelftestFn  selftest;
+    RgbFn       rgb_run;
 } Algo;
 
 static const Algo ALGOS[] = {
-    { "convolve",           algo_convolve,           selftest_convolve },
-    { "mean",              algo_mean,              selftest_mean },
-    { "gaussian",          algo_gaussian,          selftest_gaussian },
-    { "gaussian_separable",algo_gaussian_separable,selftest_gaussian_separable },
-    { "sharpen",           algo_sharpen,           selftest_sharpen },
-    { "emboss",            algo_emboss,            selftest_emboss },
-    { NULL, NULL, NULL }
+    { "convolve",           algo_convolve,           selftest_convolve, NULL },
+    { "mean",              algo_mean,              selftest_mean, NULL },
+    { "gaussian",          algo_gaussian,          selftest_gaussian, NULL },
+    { "gaussian_separable",algo_gaussian_separable,selftest_gaussian_separable, NULL },
+    { "sharpen",           algo_sharpen,           selftest_sharpen, NULL },
+    { "emboss",            algo_emboss,            selftest_emboss, NULL },
+    { "filter_rgb",        NULL,                   selftest_filter_rgb, algo_filter_rgb },
+    { NULL, NULL, NULL, NULL }
 };
 
 static const Algo *find_algo(const char *id) {
@@ -111,7 +115,8 @@ static void usage(FILE *f, const char *prog) {
     fprintf(f, "       %s selftest    (auto-tests, résumé sur stderr)\n", prog);
     fprintf(f, "\nAlgorithmes :");
     for (const Algo *a = ALGOS; a->id; a++) fprintf(f, " %s", a->id);
-    fprintf(f, "\nLes images RVB sont converties en gris (BT.601) avant filtrage.\n");
+    fprintf(f, "\nLes images RVB sont converties en gris (BT.601) avant filtrage,\n"
+               "sauf filter_rgb qui filtre chaque canal et produit result.ppm.\n");
 }
 
 /* ------------------------------------------------------------------ */
@@ -183,6 +188,26 @@ static int run_selftest(void) {
     return fails ? 1 : 0;
 }
 
+/* Algorithme couleur : entrée RVB obligatoire (code 4 sinon), sortie result.ppm. */
+static int run_rgb(const Algo *algo, Params *ps, Image *im, const char *out_dir, double t0) {
+    if (im->c != 3) {
+        img_free(im);
+        return fail(4, "algorithm '%s' needs a color (PPM) image", algo->id);
+    }
+    Image *out = NULL;
+    int rc = algo->rgb_run(ps, im, &out);
+    img_free(im);
+    if (rc != 0) return fail(rc, "%s", ps->err[0] ? ps->err : "algorithm failed");
+    if (mkdir_p(out_dir) != 0) { img_free(out); return fail(5, "cannot create %s", out_dir); }
+    char path[4200];
+    snprintf(path, sizeof path, "%s/result.ppm", out_dir);
+    int ok = img_write(path, out);
+    img_free(out);
+    if (!ok) return fail(5, "cannot write %s", path);
+    printf("{\"status\":\"ok\",\"outputs\":[\"result.ppm\"],\"ms\":%.1f}\n", now_ms() - t0);
+    return 0;
+}
+
 /* ------------------------------------------------------------------ */
 /* Point d'entrée                                                       */
 /* ------------------------------------------------------------------ */
@@ -222,13 +247,14 @@ int main(int argc, char **argv) {
     if (!in_path) return fail(2, "missing --in (algorithm '%s' needs an input image)", algo->id);
 
     /* 1) validation des paramètres avant toute lecture */
-    int rc = algo->run(&ps, NULL, NULL);
+    int rc = algo->rgb_run ? algo->rgb_run(&ps, NULL, NULL) : algo->run(&ps, NULL, NULL);
     if (rc == 0 && p_check_unused(&ps) != 0) rc = 2;
     if (rc != 0) return fail(rc, "%s", ps.err);
 
     /* 2) lecture de l'image */
     Image *im = img_read(in_path);
     if (!im) return fail(3, "cannot read %s", in_path);
+    if (algo->rgb_run) return run_rgb(algo, &ps, im, out_dir, t0);
     Plane *in = plane_from_image(im);
     img_free(im);
     if (!in) return fail(5, "out of memory");
