@@ -26,6 +26,22 @@
           "values": ["zero", "replicate", "mirror", "partial"], "default": "replicate" }
       ],
       "notes": "Image couleur convertie en gris (BT.601) avant filtrage. Bord partial : seule la partie du noyau dans l'image est utilisée, puis renormalisée si la somme du noyau est non nulle."
+    },
+    {
+      "id": "mean",
+      "label": "Filtre moyenneur",
+      "chapter": 3,
+      "summary": "Remplace chaque pixel par la moyenne de son voisinage k×k (coefficients 1/k²). Lisse et réduit le bruit, mais floute les contours ; plus k est grand, plus le flou est marqué.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image lissée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du noyau", "type": "int",
+          "default": 3, "min": 3, "max": 15, "step": 2 }
+      ],
+      "notes": "Bord replicate. Image couleur convertie en gris (BT.601)."
     }
   ]
 }

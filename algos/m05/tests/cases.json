@@ -3,28 +3,70 @@
     "algo": "convolve",
     "input": "tests/images/gray256.pgm",
     "params": {},
-    "expected": { "result.pgm": "tests/images/gray256.pgm" },
+    "expected": {
+      "result.pgm": "tests/images/gray256.pgm"
+    },
     "tolerance": 0
   },
   {
     "algo": "convolve",
     "input": "tests/images/gray256.pgm",
-    "params": { "ksize": 3, "kernel": "1,1,1,1,1,1,1,1,1", "normalize": true, "border": "partial" },
-    "expected": { "result.pgm": "tests/expected/convolve_box3_partial.pgm" },
+    "params": {
+      "ksize": 3,
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "partial"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_box3_partial.pgm"
+    },
     "tolerance": 0
   },
   {
     "algo": "convolve",
     "input": "tests/images/gray256.pgm",
-    "params": { "ksize": 3, "kernel": "-1,0,1,-2,0,2,-1,0,1", "border": "mirror" },
-    "expected": { "result.pgm": "tests/expected/convolve_sobelx_mirror.pgm" },
+    "params": {
+      "ksize": 3,
+      "kernel": "-1,0,1,-2,0,2,-1,0,1",
+      "border": "mirror"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_sobelx_mirror.pgm"
+    },
     "tolerance": 0
   },
   {
     "algo": "convolve",
     "input": "tests/images/color128.ppm",
-    "params": { "ksize": 5, "kernel": "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1", "normalize": true, "border": "zero" },
-    "expected": { "result.pgm": "tests/expected/convolve_box5_zero_color.pgm" },
+    "params": {
+      "ksize": 5,
+      "kernel": "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "zero"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_box5_zero_color.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "mean",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/mean_k3.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "mean",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "ksize": 7
+    },
+    "expected": {
+      "result.pgm": "tests/expected/mean_k7.pgm"
+    },
     "tolerance": 0
   }
 ]
