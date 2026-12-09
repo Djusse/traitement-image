@@ -50,6 +50,41 @@
     "tolerance": 0
   },
   {
+    "algo": "convolve",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "preset": "sobel_x",
+      "border": "mirror"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_sobelx_mirror.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "convolve",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "preset": "gauss5"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_preset_gauss5.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "convolve",
+    "input": "tests/images/gray256.pgm",
+    "params": {
+      "preset": "laplacian4",
+      "border": "replicate"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_preset_laplacian4.pgm"
+    },
+    "tolerance": 0
+  },
+  {
     "algo": "mean",
     "input": "tests/images/gray256.pgm",
     "params": {},

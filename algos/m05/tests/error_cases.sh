@@ -12,3 +12,4 @@ expect_code 2 "gaussian : sigma non numérique"     gaussian --in "$IMG" --out "
 expect_code 2 "gaussian_separable : ksize pair"    gaussian_separable --in "$IMG" --out "$TMP/e" --param ksize=8
 expect_code 2 "sharpen : amount hors bornes"       sharpen --in "$IMG" --out "$TMP/e" --param amount=6
 expect_code 2 "sharpen : ksize pair"               sharpen --in "$IMG" --out "$TMP/e" --param ksize=4
+expect_code 2 "convolve : preset inconnu"           convolve --in "$IMG" --out "$TMP/e" --param preset=roberts

@@ -16,7 +16,7 @@ tests/run_tests.sh         # cas de tests/cases.json + cas d'erreur du contrat
 
 | id | Statut | Description | Paramètres |
 |---|---|---|---|
-| `convolve` | obligatoire | Corrélation 2D avec un noyau saisi (CSV ligne par ligne) ; normalisation optionnelle ; bords `zero`, `replicate`, `mirror`, `partial`. | `ksize` 3–15 impair (3), `kernel` (identité), `normalize` (false), `border` (replicate) |
+| `convolve` | obligatoire | Corrélation 2D avec un noyau saisi (CSV ligne par ligne) ; normalisation optionnelle ; bords `zero`, `replicate`, `mirror`, `partial`. | `preset` (custom), `ksize` 3–15 impair (3), `kernel` (identité), `normalize` (false), `border` (replicate) |
 | `mean` | obligatoire | Filtre moyenneur : coefficients `1/k²`, bord replicate. | `ksize` 3–15 impair (3) |
 | `gaussian` | obligatoire | Filtre gaussien 2D, noyau `exp(−(u²+v²)/(2σ²))` normalisé à 1, bord replicate. | `ksize` 3–31 impair (5), `sigma` 0.1–10 (1.0) |
 | `gaussian_separable` | obligatoire | Même gaussienne en deux passes 1D (horizontale puis verticale) ; testé égal à `gaussian` à ±1 près. | `ksize` 3–31 impair (5), `sigma` 0.1–10 (1.0) |
@@ -30,6 +30,8 @@ tests/run_tests.sh         # cas de tests/cases.json + cas d'erreur du contrat
 bin/traitimg-m05 convolve --in tests/images/gray256.pgm --out /tmp/o \
     --param ksize=3 --param kernel=-1,0,1,-2,0,2,-1,0,1 --param border=mirror
 ```
+
+Noyaux prédéfinis de `convolve` (`--param preset=...`, `ksize`/`kernel` alors ignorés) : `identity`, `box3`, `gauss3` (1/16·[1 2 1; 2 4 2; 1 2 1]), `gauss5` (masque 5×5 du cours, 1/98), `sobel_x`, `sobel_y`, `prewitt_x`, `prewitt_y`, `laplacian4`, `laplacian8`, `sharpen3`.
 
 ## Conventions appliquées
 

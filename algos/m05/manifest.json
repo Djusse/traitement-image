@@ -16,6 +16,10 @@
         { "file": "result.pgm", "type": "gray", "label": "Image convoluée" }
       ],
       "params": [
+        { "name": "preset", "label": "Noyau prédéfini (custom = saisir les coefficients)", "type": "enum",
+          "values": ["custom", "identity", "box3", "gauss3", "gauss5", "sobel_x", "sobel_y",
+                     "prewitt_x", "prewitt_y", "laplacian4", "laplacian8", "sharpen3"],
+          "default": "custom" },
         { "name": "ksize", "label": "Taille du noyau", "type": "int",
           "default": 3, "min": 3, "max": 15, "step": 2 },
         { "name": "kernel", "label": "Coefficients (ksize×ksize, ligne par ligne, séparés par des virgules)", "type": "string",
@@ -25,7 +29,7 @@
         { "name": "border", "label": "Gestion des bords", "type": "enum",
           "values": ["zero", "replicate", "mirror", "partial"], "default": "replicate" }
       ],
-      "notes": "Image couleur convertie en gris (BT.601) avant filtrage. Bord partial : seule la partie du noyau dans l'image est utilisée, puis renormalisée si la somme du noyau est non nulle."
+      "notes": "Si un noyau prédéfini est choisi, ksize et kernel sont ignorés. Image couleur convertie en gris (BT.601) avant filtrage. Bord partial : seule la partie du noyau dans l'image est utilisée, puis renormalisée si la somme du noyau est non nulle."
     },
     {
       "id": "mean",
