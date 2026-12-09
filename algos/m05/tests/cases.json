@@ -155,5 +155,23 @@
       "result.pgm": "tests/images/gray256.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "algo": "emboss",
+    "input": "tests/images/gray256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/emboss.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "algo": "emboss",
+    "input": "tests/images/color128.ppm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/emboss_color.pgm"
+    },
+    "tolerance": 0
   }
 ]

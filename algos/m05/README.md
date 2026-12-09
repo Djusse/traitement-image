@@ -21,6 +21,7 @@ tests/run_tests.sh         # cas de tests/cases.json + cas d'erreur du contrat
 | `gaussian` | obligatoire | Filtre gaussien 2D, noyau `exp(−(u²+v²)/(2σ²))` normalisé à 1, bord replicate. | `ksize` 3–31 impair (5), `sigma` 0.1–10 (1.0) |
 | `gaussian_separable` | obligatoire | Même gaussienne en deux passes 1D (horizontale puis verticale) ; testé égal à `gaussian` à ±1 près. | `ksize` 3–31 impair (5), `sigma` 0.1–10 (1.0) |
 | `sharpen` | obligatoire | Masque flou : `out = in + amount·(in − gauss(in))`, calcul en double, clamp à l'écriture. | `amount` 0–5 (1.0), `ksize` 3–31 impair (5), `sigma` 0.1–10 (1.0) |
+| `emboss` | bonus | Relief : noyau `[[-2,-1,0],[-1,1,1],[0,1,2]]` non normalisé + 128, bord replicate. | — |
 
 ## Exemples
 

@@ -38,6 +38,7 @@ static const Algo ALGOS[] = {
     { "gaussian",          algo_gaussian,          selftest_gaussian },
     { "gaussian_separable",algo_gaussian_separable,selftest_gaussian_separable },
     { "sharpen",           algo_sharpen,           selftest_sharpen },
+    { "emboss",            algo_emboss,            selftest_emboss },
     { NULL, NULL, NULL }
 };
 
