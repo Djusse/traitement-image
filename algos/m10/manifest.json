@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "group": "M10",
+  "owner": "Charles-Henry",
+  "binary": "traitimg-m10",
+  "language": "c",
+  "algorithms": [
+    {
+      "id": "threshold",
+      "label": "Seuillage global simple",
+      "chapter": 6,
+      "summary": "Binarise l'image : les pixels ≥ T deviennent blancs (255), les autres noirs (0). Approche pixel, sans composante spatiale.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Image binaire"
+        }
+      ],
+      "params": [
+        {
+          "name": "threshold",
+          "label": "Seuil T",
+          "type": "int",
+          "default": 128,
+          "min": 0,
+          "max": 255,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "threshold_multi",
+      "label": "Seuillage multi-niveaux",
+      "chapter": 6,
+      "summary": "n seuils croissants séparent l'image en n+1 classes, affichées avec des niveaux de gris régulièrement étalés sur 0–255.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image en classes"
+        }
+      ],
+      "params": [
+        {
+          "name": "thresholds",
+          "label": "Seuils croissants (séparés par des virgules)",
+          "type": "string",
+          "default": "85,170"
+        }
+      ]
+    },
+    {
+      "id": "otsu",
+      "label": "Seuillage automatique d'Otsu",
+      "chapter": 6,
+      "summary": "Balaie tous les seuils possibles et retient celui qui minimise la variance intra-classes σw² = P1·σ1² + P2·σ2².",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Image binaire"
+        },
+        {
+          "file": "threshold.json",
+          "type": "json",
+          "label": "Seuil et variance intra-classes"
+        }
+      ],
+      "params": []
+    },
+    {
+      "id": "isodata",
+      "label": "Seuillage itératif (isodata)",
+      "chapter": 6,
+      "summary": "Seuil automatique itératif : T0 = moyenne de l'image, puis T = (μ1+μ2)/2 jusqu'à convergence (|ΔT| < 1).",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Image binaire"
+        },
+        {
+          "file": "threshold.json",
+          "type": "json",
+          "label": "Seuil et nombre d'itérations"
+        }
+      ],
+      "params": [
+        {
+          "name": "max_iter",
+          "label": "Itérations maximum",
+          "type": "int",
+          "default": 100,
+          "min": 1,
+          "max": 10000,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "threshold_optimal",
+      "label": "Seuillage optimal (erreur minimale)",
+      "chapter": 6,
+      "summary": "Ajuste deux gaussiennes (fond et objet) sur l'histogramme, puis choisit le seuil qui minimise la probabilité d'erreur de classification.",
+      "status": "bonus",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Image binaire"
+        },
+        {
+          "file": "threshold.json",
+          "type": "json",
+          "label": "Seuil et paramètres des gaussiennes"
+        }
+      ],
+      "params": []
+    },
+    {
+      "id": "threshold_adaptive",
+      "label": "Seuillage local adaptatif",
+      "chapter": 6,
+      "summary": "Calcule un seuil propre à chaque pixel dans une fenêtre w×w (moyenne, Bradley ou Niblack). Corrige l'éclairage non uniforme.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Image binaire"
+        }
+      ],
+      "params": [
+        {
+          "name": "method",
+          "label": "Méthode",
+          "type": "enum",
+          "values": [
+            "mean",
+            "bradley",
+            "niblack"
+          ],
+          "default": "mean"
+        },
+        {
+          "name": "window",
+          "label": "Taille de la fenêtre",
+          "type": "int",
+          "default": 15,
+          "min": 3,
+          "max": 101,
+          "step": 2
+        },
+        {
+          "name": "offset",
+          "label": "Décalage (méthode mean : T = moyenne + décalage)",
+          "type": "float",
+          "default": 10,
+          "min": -255,
+          "max": 255,
+          "step": 1
+        },
+        {
+          "name": "k",
+          "label": "Coefficient k (Niblack : T = moyenne + k·écart-type)",
+          "type": "float",
+          "default": -0.2,
+          "min": -5,
+          "max": 5,
+          "step": 0.05
+        },
+        {
+          "name": "t",
+          "label": "Facteur t (Bradley : T = moyenne × (1 − t))",
+          "type": "float",
+          "default": 0.15,
+          "min": 0,
+          "max": 1,
+          "step": 0.01
+        }
+      ],
+      "notes": "Fenêtre w×w avec bordure replicate. Une image couleur est d'abord convertie en gris (BT.601). Le paramètre t (Bradley) est un ajout au cahier des charges, avec une valeur par défaut."
+    },
+    {
+      "id": "kmeans",
+      "label": "K-moyennes",
+      "chapter": 6,
+      "summary": "Partitionne les pixels en k groupes (intensité ou couleur) par k-means++ puis itérations de Lloyd ; chaque pixel prend la valeur de son centre.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image segmentée"
+        },
+        {
+          "file": "centers.json",
+          "type": "json",
+          "label": "Centres et effectifs des groupes"
+        }
+      ],
+      "params": [
+        {
+          "name": "k",
+          "label": "Nombre de groupes k",
+          "type": "int",
+          "default": 3,
+          "min": 2,
+          "max": 16,
+          "step": 1
+        },
+        {
+          "name": "space",
+          "label": "Espace de travail",
+          "type": "enum",
+          "values": [
+            "gray",
+            "rgb"
+          ],
+          "default": "gray"
+        },
+        {
+          "name": "max_iter",
+          "label": "Itérations maximum",
+          "type": "int",
+          "default": 100,
+          "min": 1,
+          "max": 10000,
+          "step": 1
+        },
+        {
+          "name": "seed",
+          "label": "Graine aléatoire",
+          "type": "int",
+          "default": 1234,
+          "min": 0,
+          "max": 2147483647,
+          "step": 1
+        }
+      ],
+      "notes": "Avec space=rgb (image couleur obligatoire, sinon code 4), l'image segmentée est écrite dans result.ppm au lieu de result.pgm."
+    }
+  ]
+}
