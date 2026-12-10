@@ -1,0 +1,18 @@
+﻿{
+  "schema": 1,
+  "group": "M03",
+  "owner": "MOFFO Stevinie",
+  "binary": "traitimg-m03",
+  "language": "c",
+  "algorithms": [
+    {"id": "logic_and"},
+    {"id": "logic_or"},
+    {"id": "logic_xor"},
+    {"id": "logic_not"},
+    {"id": "add"},
+    {"id": "sub"},
+    {"id": "mul"},
+    {"id": "blend"},
+    {"id": "average"}
+  ]
+}
