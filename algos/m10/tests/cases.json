@@ -1,0 +1,186 @@
+[
+  {
+    "name": "threshold — T=100 (gris)",
+    "algo": "threshold",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {
+      "threshold": 100
+    },
+    "expected": {
+      "result.pgm": "tests/expected/threshold_t100_result.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "threshold — T=128 par défaut (couleur)",
+    "algo": "threshold",
+    "input": "tests/images/test_color_128.ppm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/threshold_color_default_result.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "threshold_multi — 3 seuils",
+    "algo": "threshold_multi",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {
+      "thresholds": "60,100,160"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/threshold_multi_3_result.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "threshold_multi — défaut 85,170",
+    "algo": "threshold_multi",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/threshold_multi_default_result.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "otsu — image grise",
+    "algo": "otsu",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/otsu_gray_result.pgm",
+      "threshold.json": "tests/expected/otsu_gray_threshold.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "otsu — image couleur",
+    "algo": "otsu",
+    "input": "tests/images/test_color_128.ppm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/otsu_color_result.pgm",
+      "threshold.json": "tests/expected/otsu_color_threshold.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "isodata — image grise",
+    "algo": "isodata",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/isodata_gray_result.pgm",
+      "threshold.json": "tests/expected/isodata_gray_threshold.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "isodata — max_iter=1",
+    "algo": "isodata",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {
+      "max_iter": 1
+    },
+    "expected": {
+      "result.pgm": "tests/expected/isodata_iter1_result.pgm",
+      "threshold.json": "tests/expected/isodata_iter1_threshold.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "threshold_optimal — image grise",
+    "algo": "threshold_optimal",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/optimal_gray_result.pgm",
+      "threshold.json": "tests/expected/optimal_gray_threshold.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "threshold_adaptive — mean",
+    "algo": "threshold_adaptive",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {
+      "method": "mean",
+      "window": 15,
+      "offset": 10
+    },
+    "expected": {
+      "result.pgm": "tests/expected/adaptive_mean_result.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "threshold_adaptive — bradley",
+    "algo": "threshold_adaptive",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {
+      "method": "bradley",
+      "window": 11,
+      "t": 0.2
+    },
+    "expected": {
+      "result.pgm": "tests/expected/adaptive_bradley_result.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "threshold_adaptive — niblack",
+    "algo": "threshold_adaptive",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {
+      "method": "niblack",
+      "window": 9,
+      "k": -0.3
+    },
+    "expected": {
+      "result.pgm": "tests/expected/adaptive_niblack_result.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "kmeans — gris k=3",
+    "algo": "kmeans",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {
+      "k": 3
+    },
+    "expected": {
+      "result.pgm": "tests/expected/kmeans_gray_k3_result.pgm",
+      "centers.json": "tests/expected/kmeans_gray_k3_centers.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "kmeans — gris k=4 graine 7",
+    "algo": "kmeans",
+    "input": "tests/images/test_gray_256.pgm",
+    "params": {
+      "k": 4,
+      "seed": 7
+    },
+    "expected": {
+      "result.pgm": "tests/expected/kmeans_gray_k4_s7_result.pgm",
+      "centers.json": "tests/expected/kmeans_gray_k4_s7_centers.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "kmeans — rgb k=4",
+    "algo": "kmeans",
+    "input": "tests/images/test_color_128.ppm",
+    "params": {
+      "k": 4,
+      "space": "rgb"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/kmeans_rgb_k4_result.ppm",
+      "centers.json": "tests/expected/kmeans_rgb_k4_centers.json"
+    },
+    "tolerance": 0
+  }
+]
