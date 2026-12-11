@@ -1,0 +1,9 @@
+# Binaire compilé
+bin/
+
+# Objets intermédiaires
+*.o
+
+# Fichiers temporaires
+*.tmp
+*~
