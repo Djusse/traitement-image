@@ -1,0 +1,72 @@
+[
+  {
+    "algo": "resize_nearest",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "scale": 2.0 },
+    "expected": { "result.pgm": "tests/expected/resize_nearest_x2.pgm" },
+    "tolerance": 0
+  },
+  {
+    "algo": "resize_nearest",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "scale": 0.5 },
+    "expected": { "result.pgm": "tests/expected/resize_nearest_x0.5.pgm" },
+    "tolerance": 0
+  },
+  {
+    "algo": "resize_bilinear",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "scale": 2.0 },
+    "expected": { "result.pgm": "tests/expected/resize_bilinear_x2.pgm" },
+    "tolerance": 1
+  },
+  {
+    "algo": "resize_bicubic",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "scale": 2.0 },
+    "expected": { "result.pgm": "tests/expected/resize_bicubic_x2.pgm" },
+    "tolerance": 1
+  },
+  {
+    "algo": "flip",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "axis": "h" },
+    "expected": { "result.pgm": "tests/expected/flip_h.pgm" },
+    "tolerance": 0
+  },
+  {
+    "algo": "flip",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "axis": "v" },
+    "expected": { "result.pgm": "tests/expected/flip_v.pgm" },
+    "tolerance": 0
+  },
+  {
+    "algo": "flip",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "axis": "both" },
+    "expected": { "result.pgm": "tests/expected/flip_both.pgm" },
+    "tolerance": 0
+  },
+  {
+    "algo": "rotate90",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "quarter": 1 },
+    "expected": { "result.pgm": "tests/expected/rotate90_q1.pgm" },
+    "tolerance": 0
+  },
+  {
+    "algo": "rotate90",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "quarter": 2 },
+    "expected": { "result.pgm": "tests/expected/rotate90_q2.pgm" },
+    "tolerance": 0
+  },
+  {
+    "algo": "crop",
+    "input": "tests/images/test_gray.pgm",
+    "params": { "x": 1, "y": 1, "width": 4, "height": 4 },
+    "expected": { "result.pgm": "tests/expected/crop_1_1_4_4.pgm" },
+    "tolerance": 0
+  }
+]
