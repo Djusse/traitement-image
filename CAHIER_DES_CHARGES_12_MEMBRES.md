@@ -461,7 +461,7 @@ Toutes ces opérations prennent l'image `--in` et une (ou plusieurs) image(s) de
 
 ### M04 — Géométrie et interpolation
 
-*Responsable : ____________________*
+*Responsable : François-Charles ATANGA 22P509*
 
 **Note :** Les opérations de ce lot ne sont pas issues des PDF du cours, ce sont des **utilitaires** pour l'interface (recadrage, zoom) et la démonstration des méthodes d'interpolation (chapitre 2).
 
