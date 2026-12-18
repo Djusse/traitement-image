@@ -27,7 +27,19 @@
 "\"summary\":\"Inverse les quadrants pour amener la fréquence nulle au centre.\"," \
 "\"status\":\"obligatoire\",\"input\":\"gray\"," \
 "\"outputs\":[{\"file\":\"result.pgm\",\"type\":\"gray\",\"label\":\"Image décalée\"}]," \
-"\"params\":[]}" \
+"\"params\":[]}," \
+"{\"id\":\"spectral_lowpass\",\"label\":\"Filtre passe-bas spectral\",\"chapter\":4," \
+"\"summary\":\"Supprime les hautes fréquences au-delà de cutoff (ideal, gaussian, butterworth).\"," \
+"\"status\":\"obligatoire\",\"input\":\"gray\"," \
+"\"outputs\":[" \
+"{\"file\":\"result.pgm\",\"type\":\"gray\",\"label\":\"Image filtrée\"}," \
+"{\"file\":\"mask.pgm\",\"type\":\"gray\",\"label\":\"Masque de filtrage\"}" \
+"]," \
+"\"params\":[" \
+"{\"name\":\"cutoff\",\"label\":\"Fréquence de coupure\",\"type\":\"float\",\"default\":0.2,\"min\":0.01,\"max\":1.0}," \
+"{\"name\":\"type\",\"label\":\"Type de filtre\",\"type\":\"enum\",\"values\":[\"ideal\",\"gaussian\",\"butterworth\"],\"default\":\"gaussian\"}," \
+"{\"name\":\"order\",\"label\":\"Ordre (Butterworth)\",\"type\":\"int\",\"default\":2,\"min\":1,\"max\":10}" \
+"]}" \
 "]}"
 
 typedef struct { char name[64]; char value[512]; } Param;
@@ -36,6 +48,31 @@ static const char *param_get(Param *ps, int n, const char *name, const char *def
     for (int i = 0; i < n; i++)
         if (strcmp(ps[i].name, name) == 0) return ps[i].value;
     return def;
+}
+
+static int param_int(Param *ps, int n, const char *name, int def, int *err) {
+    const char *v = param_get(ps, n, name, NULL);
+    if (!v) return def;
+    char *end;
+    long val = strtol(v, &end, 10);
+    if (*end != '\0' || end == v) { *err = 1; return 0; }
+    return (int)val;
+}
+
+static double param_float(Param *ps, int n, const char *name, double def, int *err) {
+    const char *v = param_get(ps, n, name, NULL);
+    if (!v) return def;
+    char *end;
+    double val = strtod(v, &end);
+    if (*end != '\0' || end == v) { *err = 1; return 0.0; }
+    return val;
+}
+
+static FilterType parse_filter_type(const char *str) {
+    if (!str) return FILTER_GAUSSIAN;
+    if (strcmp(str, "ideal") == 0) return FILTER_IDEAL;
+    if (strcmp(str, "butterworth") == 0) return FILTER_BUTTERWORTH;
+    return FILTER_GAUSSIAN;
 }
 
 static void write_path(char *buf, size_t size, const char *dir, const char *file) {
@@ -196,6 +233,61 @@ static int algo_fft_shift(const Image *in, const char *out_dir) {
     return 0;
 }
 
+/* === Algorithme SPECTRAL_LOWPASS === */
+static int algo_spectral_lowpass(const Image *in, const char *out_dir,
+                                  double cutoff, FilterType type, int order) {
+    if (!in || in->c != 1) {
+        fprintf(stderr, "spectral_lowpass: requires grayscale image\n");
+        return 4;
+    }
+    
+    // 1. FFT forward
+    ComplexImage *ci = fft_2d_forward(in);
+    if (!ci) {
+        fprintf(stderr, "spectral_lowpass: FFT failed\n");
+        return 5;
+    }
+    
+    // 2. Créer le masque passe-bas
+    Image *mask = create_lowpass_mask(ci->w, ci->h, cutoff, type, order);
+    if (!mask) {
+        complex_image_free(ci);
+        return 5;
+    }
+    
+    // 3. Sauvegarder le masque
+    char path[512];
+    write_path(path, sizeof(path), out_dir, "mask.pgm");
+    if (!img_write(path, mask)) {
+        img_free(mask);
+        complex_image_free(ci);
+        return 5;
+    }
+    
+    // 4. Appliquer le masque dans le domaine fréquentiel
+    apply_mask_to_complex(ci, mask);
+    img_free(mask);
+    
+    // 5. FFT inverse
+    Image *result = fft_2d_inverse(ci, in->w, in->h);
+    complex_image_free(ci);
+    
+    if (!result) {
+        fprintf(stderr, "spectral_lowpass: IFFT failed\n");
+        return 5;
+    }
+    
+    // 6. Sauvegarder le résultat
+    write_path(path, sizeof(path), out_dir, "result.pgm");
+    if (!img_write(path, result)) {
+        img_free(result);
+        return 5;
+    }
+    
+    img_free(result);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) {
         fprintf(stderr, "usage: %s <algo> --in <file> --out <dir> [--param k=v]...\n", argv[0]);
@@ -327,6 +419,7 @@ int main(int argc, char **argv) {
     }
     
     int rc = 0;
+    int err = 0;
     
     if (strcmp(algo, "fft") == 0) {
         rc = algo_fft(in, out_dir);
@@ -336,13 +429,28 @@ int main(int argc, char **argv) {
             fprintf(stderr, "ifft: missing param 'imag'\n");
             rc = 2;
         } else {
-            // Les dimensions originales sont celles de l'image d'entrée
-            // (qui est en fait fft_real.pgm paddée)
-            // Pour simplifier, on recadre à la taille de l'entrée
             rc = algo_ifft(in, imag_path, out_dir, in->w, in->h);
         }
     } else if (strcmp(algo, "fft_shift") == 0) {
         rc = algo_fft_shift(in, out_dir);
+    } else if (strcmp(algo, "spectral_lowpass") == 0) {
+        double cutoff = param_float(ps, np, "cutoff", 0.2, &err);
+        const char *type_str = param_get(ps, np, "type", "gaussian");
+        int order = param_int(ps, np, "order", 2, &err);
+        
+        if (err) {
+            fprintf(stderr, "spectral_lowpass: invalid parameter type\n");
+            rc = 2;
+        } else if (cutoff < 0.01 || cutoff > 1.0) {
+            fprintf(stderr, "spectral_lowpass: cutoff out of range [0.01, 1.0]\n");
+            rc = 2;
+        } else if (order < 1 || order > 10) {
+            fprintf(stderr, "spectral_lowpass: order out of range [1, 10]\n");
+            rc = 2;
+        } else {
+            FilterType type = parse_filter_type(type_str);
+            rc = algo_spectral_lowpass(in, out_dir, cutoff, type, order);
+        }
     } else {
         fprintf(stderr, "unknown algorithm: %s\n", algo);
         rc = 2;

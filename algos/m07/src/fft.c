@@ -291,3 +291,73 @@ void fft_shift(Image *img) {
     }
 }
 
+// === Filtres spectraux ===
+
+// Crée un masque de filtre passe-bas
+Image *create_lowpass_mask(int w, int h, double cutoff, FilterType type, int order) {
+    Image *mask = img_new(w, h, 1);
+    if (!mask) return NULL;
+    
+    // Centre du spectre
+    double cx = w / 2.0;
+    double cy = h / 2.0;
+    
+    // Fréquence de Nyquist (distance maximale du centre)
+    double max_freq = sqrt(cx * cx + cy * cy);
+    double cutoff_freq = cutoff * max_freq;
+    
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            // Distance au centre
+            double dx = x - cx;
+            double dy = y - cy;
+            double dist = sqrt(dx * dx + dy * dy);
+            
+            double value = 0.0;
+            
+            switch (type) {
+                case FILTER_IDEAL:
+                    // Disque dur : 1 si dist <= cutoff, 0 sinon
+                    value = (dist <= cutoff_freq) ? 255.0 : 0.0;
+                    break;
+                    
+                case FILTER_GAUSSIAN:
+                    // Gaussien : exp(-dist²/(2σ²))
+                    // σ = cutoff_freq pour avoir 50% à la fréquence de coupure
+                    value = 255.0 * exp(-(dist * dist) / (2.0 * cutoff_freq * cutoff_freq));
+                    break;
+                    
+                case FILTER_BUTTERWORTH:
+                    // Butterworth : 1 / (1 + (dist/cutoff)^(2n))
+                    if (cutoff_freq > 0.0) {
+                        double ratio = dist / cutoff_freq;
+                        value = 255.0 / (1.0 + pow(ratio, 2.0 * order));
+                    } else {
+                        value = 255.0;
+                    }
+                    break;
+            }
+            
+            img_set(mask, x, y, 0, value);
+        }
+    }
+    
+    return mask;
+}
+
+// Applique un masque à une image complexe (multiplication point par point)
+void apply_mask_to_complex(ComplexImage *ci, const Image *mask) {
+    if (!ci || !mask) return;
+    if (mask->w != ci->w || mask->h != ci->h) return;
+    
+    for (int y = 0; y < ci->h; y++) {
+        for (int x = 0; x < ci->w; x++) {
+            // Facteur de multiplication (0-1)
+            double factor = img_get(mask, x, y, 0) / 255.0;
+            
+            ci->data[y * ci->w + x].real *= factor;
+            ci->data[y * ci->w + x].imag *= factor;
+        }
+    }
+}
+

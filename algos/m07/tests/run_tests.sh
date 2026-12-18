@@ -73,11 +73,50 @@ else
     fail=$((fail+1))
 fi
 
+# Test spectral_lowpass (gaussian)
+echo "Test 6: spectral_lowpass (gaussian)"
+$BIN spectral_lowpass --in "$IMG" --out "$TMP/lowpass_gauss" \
+    --param cutoff=0.2 --param type=gaussian 2>"$TMP/err"
+if [ $? -eq 0 ] && [ -f "$TMP/lowpass_gauss/result.pgm" ] && [ -f "$TMP/lowpass_gauss/mask.pgm" ]; then
+    echo "  ✓ PASS (2 files created)"
+    ok=$((ok+1))
+else
+    echo "  ✗ FAIL"
+    cat "$TMP/err"
+    fail=$((fail+1))
+fi
+
+# Test spectral_lowpass (ideal)
+echo "Test 7: spectral_lowpass (ideal)"
+$BIN spectral_lowpass --in "$IMG" --out "$TMP/lowpass_ideal" \
+    --param cutoff=0.3 --param type=ideal 2>"$TMP/err"
+if [ $? -eq 0 ] && [ -f "$TMP/lowpass_ideal/result.pgm" ]; then
+    echo "  ✓ PASS"
+    ok=$((ok+1))
+else
+    echo "  ✗ FAIL"
+    cat "$TMP/err"
+    fail=$((fail+1))
+fi
+
+# Test spectral_lowpass (butterworth)
+echo "Test 8: spectral_lowpass (butterworth, order=2)"
+$BIN spectral_lowpass --in "$IMG" --out "$TMP/lowpass_butter" \
+    --param cutoff=0.25 --param type=butterworth --param order=2 2>"$TMP/err"
+if [ $? -eq 0 ] && [ -f "$TMP/lowpass_butter/result.pgm" ]; then
+    echo "  ✓ PASS"
+    ok=$((ok+1))
+else
+    echo "  ✗ FAIL"
+    cat "$TMP/err"
+    fail=$((fail+1))
+fi
+
 rm -rf "$TMP"
 
 echo ""
 echo "=== Results ==="
-echo "OK: $ok / 5"
-echo "FAIL: $fail / 5"
+echo "OK: $ok / 8"
+echo "FAIL: $fail / 8"
 
 [ "$fail" -eq 0 ]

@@ -35,4 +35,18 @@ void generate_real_imag(const ComplexImage *ci, Image *real_img, Image *imag_img
 // Décalage FFT (swap quadrants)
 void fft_shift(Image *img);
 
+// === Filtres spectraux ===
+
+typedef enum {
+    FILTER_IDEAL,
+    FILTER_GAUSSIAN,
+    FILTER_BUTTERWORTH
+} FilterType;
+
+// Crée un masque de filtre passe-bas
+Image *create_lowpass_mask(int w, int h, double cutoff, FilterType type, int order);
+
+// Applique un masque à une image complexe
+void apply_mask_to_complex(ComplexImage *ci, const Image *mask);
+
 #endif
