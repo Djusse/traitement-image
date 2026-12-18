@@ -40,6 +40,19 @@
 "{\"name\":\"type\",\"label\":\"Type de filtre\",\"type\":\"enum\",\"values\":[\"ideal\",\"gaussian\",\"butterworth\"],\"default\":\"gaussian\"}," \
 "{\"name\":\"order\",\"label\":\"Ordre (Butterworth)\",\"type\":\"int\",\"default\":2,\"min\":1,\"max\":10}" \
 "]}" \
+"," \
+"{\"id\":\"spectral_highpass\",\"label\":\"Filtre passe-haut spectral\",\"chapter\":4," \
+"\"summary\":\"Supprime les basses fréquences proches du centre. Fait ressortir les contours.\"," \
+"\"status\":\"obligatoire\",\"input\":\"gray\"," \
+"\"outputs\":[" \
+"{\"file\":\"result.pgm\",\"type\":\"gray\",\"label\":\"Image filtrée\"}," \
+"{\"file\":\"mask.pgm\",\"type\":\"gray\",\"label\":\"Masque de filtrage\"}" \
+"]," \
+"\"params\":[" \
+"{\"name\":\"cutoff\",\"label\":\"Fréquence de coupure\",\"type\":\"float\",\"default\":0.2,\"min\":0.01,\"max\":1.0}," \
+"{\"name\":\"type\",\"label\":\"Type de filtre\",\"type\":\"enum\",\"values\":[\"ideal\",\"gaussian\",\"butterworth\"],\"default\":\"gaussian\"}," \
+"{\"name\":\"order\",\"label\":\"Ordre (Butterworth)\",\"type\":\"int\",\"default\":2,\"min\":1,\"max\":10}" \
+"]}" \
 "]}"
 
 typedef struct { char name[64]; char value[512]; } Param;
@@ -288,6 +301,61 @@ static int algo_spectral_lowpass(const Image *in, const char *out_dir,
     return 0;
 }
 
+/* === Algorithme SPECTRAL_HIGHPASS === */
+static int algo_spectral_highpass(const Image *in, const char *out_dir,
+                                   double cutoff, FilterType type, int order) {
+    if (!in || in->c != 1) {
+        fprintf(stderr, "spectral_highpass: requires grayscale image\n");
+        return 4;
+    }
+    
+    // 1. FFT forward
+    ComplexImage *ci = fft_2d_forward(in);
+    if (!ci) {
+        fprintf(stderr, "spectral_highpass: FFT failed\n");
+        return 5;
+    }
+    
+    // 2. Créer le masque passe-haut
+    Image *mask = create_highpass_mask(ci->w, ci->h, cutoff, type, order);
+    if (!mask) {
+        complex_image_free(ci);
+        return 5;
+    }
+    
+    // 3. Sauvegarder le masque
+    char path[512];
+    write_path(path, sizeof(path), out_dir, "mask.pgm");
+    if (!img_write(path, mask)) {
+        img_free(mask);
+        complex_image_free(ci);
+        return 5;
+    }
+    
+    // 4. Appliquer le masque
+    apply_mask_to_complex(ci, mask);
+    img_free(mask);
+    
+    // 5. FFT inverse
+    Image *result = fft_2d_inverse(ci, in->w, in->h);
+    complex_image_free(ci);
+    
+    if (!result) {
+        fprintf(stderr, "spectral_highpass: IFFT failed\n");
+        return 5;
+    }
+    
+    // 6. Sauvegarder le résultat
+    write_path(path, sizeof(path), out_dir, "result.pgm");
+    if (!img_write(path, result)) {
+        img_free(result);
+        return 5;
+    }
+    
+    img_free(result);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) {
         fprintf(stderr, "usage: %s <algo> --in <file> --out <dir> [--param k=v]...\n", argv[0]);
@@ -450,6 +518,24 @@ int main(int argc, char **argv) {
         } else {
             FilterType type = parse_filter_type(type_str);
             rc = algo_spectral_lowpass(in, out_dir, cutoff, type, order);
+        }
+    } else if (strcmp(algo, "spectral_highpass") == 0) {
+        double cutoff = param_float(ps, np, "cutoff", 0.2, &err);
+        const char *type_str = param_get(ps, np, "type", "gaussian");
+        int order = param_int(ps, np, "order", 2, &err);
+        
+        if (err) {
+            fprintf(stderr, "spectral_highpass: invalid parameter type\n");
+            rc = 2;
+        } else if (cutoff < 0.01 || cutoff > 1.0) {
+            fprintf(stderr, "spectral_highpass: cutoff out of range [0.01, 1.0]\n");
+            rc = 2;
+        } else if (order < 1 || order > 10) {
+            fprintf(stderr, "spectral_highpass: order out of range [1, 10]\n");
+            rc = 2;
+        } else {
+            FilterType type = parse_filter_type(type_str);
+            rc = algo_spectral_highpass(in, out_dir, cutoff, type, order);
         }
     } else {
         fprintf(stderr, "unknown algorithm: %s\n", algo);

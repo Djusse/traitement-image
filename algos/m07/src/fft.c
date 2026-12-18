@@ -345,6 +345,23 @@ Image *create_lowpass_mask(int w, int h, double cutoff, FilterType type, int ord
     return mask;
 }
 
+// Crée un masque de filtre passe-haut (inverse du passe-bas)
+Image *create_highpass_mask(int w, int h, double cutoff, FilterType type, int order) {
+    // Créer le masque passe-bas
+    Image *lowpass = create_lowpass_mask(w, h, cutoff, type, order);
+    if (!lowpass) return NULL;
+    
+    // Inverser : passe-haut = 1 - passe-bas
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            double val = img_get(lowpass, x, y, 0);
+            img_set(lowpass, x, y, 0, 255.0 - val);
+        }
+    }
+    
+    return lowpass; // Réutilise la même image
+}
+
 // Applique un masque à une image complexe (multiplication point par point)
 void apply_mask_to_complex(ComplexImage *ci, const Image *mask) {
     if (!ci || !mask) return;

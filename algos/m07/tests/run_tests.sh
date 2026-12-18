@@ -112,11 +112,50 @@ else
     fail=$((fail+1))
 fi
 
+# Test spectral_highpass (gaussian)
+echo "Test 9: spectral_highpass (gaussian)"
+$BIN spectral_highpass --in "$IMG" --out "$TMP/highpass_gauss" \
+    --param cutoff=0.15 --param type=gaussian 2>"$TMP/err"
+if [ $? -eq 0 ] && [ -f "$TMP/highpass_gauss/result.pgm" ] && [ -f "$TMP/highpass_gauss/mask.pgm" ]; then
+    echo "  ✓ PASS (2 files created)"
+    ok=$((ok+1))
+else
+    echo "  ✗ FAIL"
+    cat "$TMP/err"
+    fail=$((fail+1))
+fi
+
+# Test spectral_highpass (ideal)
+echo "Test 10: spectral_highpass (ideal)"
+$BIN spectral_highpass --in "$IMG" --out "$TMP/highpass_ideal" \
+    --param cutoff=0.2 --param type=ideal 2>"$TMP/err"
+if [ $? -eq 0 ] && [ -f "$TMP/highpass_ideal/result.pgm" ]; then
+    echo "  ✓ PASS"
+    ok=$((ok+1))
+else
+    echo "  ✗ FAIL"
+    cat "$TMP/err"
+    fail=$((fail+1))
+fi
+
+# Test spectral_highpass (butterworth)
+echo "Test 11: spectral_highpass (butterworth, order=3)"
+$BIN spectral_highpass --in "$IMG" --out "$TMP/highpass_butter" \
+    --param cutoff=0.18 --param type=butterworth --param order=3 2>"$TMP/err"
+if [ $? -eq 0 ] && [ -f "$TMP/highpass_butter/result.pgm" ]; then
+    echo "  ✓ PASS"
+    ok=$((ok+1))
+else
+    echo "  ✗ FAIL"
+    cat "$TMP/err"
+    fail=$((fail+1))
+fi
+
 rm -rf "$TMP"
 
 echo ""
 echo "=== Results ==="
-echo "OK: $ok / 8"
-echo "FAIL: $fail / 8"
+echo "OK: $ok / 11"
+echo "FAIL: $fail / 11"
 
 [ "$fail" -eq 0 ]

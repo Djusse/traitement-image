@@ -46,6 +46,9 @@ typedef enum {
 // Crée un masque de filtre passe-bas
 Image *create_lowpass_mask(int w, int h, double cutoff, FilterType type, int order);
 
+// Crée un masque de filtre passe-haut
+Image *create_highpass_mask(int w, int h, double cutoff, FilterType type, int order);
+
 // Applique un masque à une image complexe
 void apply_mask_to_complex(ComplexImage *ci, const Image *mask);
 
