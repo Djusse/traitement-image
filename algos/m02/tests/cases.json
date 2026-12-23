@@ -1,0 +1,18 @@
+[
+  {
+    "name": "invert — image grise",
+    "algo": "invert",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": { "result.pgm": "tests/expected/invert_gray.pgm" },
+    "tolerance": 0
+  },
+  {
+    "name": "invert — image couleur (canal par canal)",
+    "algo": "invert",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": { "result.ppm": "tests/expected/invert_color.ppm" },
+    "tolerance": 0
+  }
+]

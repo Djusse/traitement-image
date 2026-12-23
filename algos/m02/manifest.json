@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "group": "M02",
+  "owner": "Joel Taba",
+  "binary": "traitimg-m02",
+  "language": "c",
+  "algorithms": [
+    {
+      "id": "invert",
+      "label": "Négatif (inversion)",
+      "chapter": 2,
+      "summary": "Calcule le négatif de l'image : chaque niveau v devient 255 − v. Sur une image couleur, chaque canal est inversé.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image inversée" }
+      ],
+      "params": [],
+      "notes": "Sur une image couleur (PPM), la sortie s'appelle result.ppm."
+    }
+  ]
+}

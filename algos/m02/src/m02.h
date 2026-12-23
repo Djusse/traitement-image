@@ -1,0 +1,110 @@
+/* m02.h — types et fonctions communs à tous les algorithmes du lot M02.
+ *
+ * Chaque algorithme vit dans son propre fichier src/algo_<id>.c et expose :
+ *   - une fonction de calcul « pure » (image en entrée -> image en sortie),
+ *     utilisable par le selftest sans rien écrire sur le disque ;
+ *   - un descripteur `const Algo ALGO_<ID>` enregistré dans main.c.
+ */
+#ifndef M02_H
+#define M02_H
+
+#include <stddef.h>
+#include "imgio.h"
+
+/* Codes retour imposés par le contrat (§3.7 du cahier des charges). */
+enum {
+    RC_OK       = 0,
+    RC_ARGS     = 2,  /* argument / paramètre invalide, algo inconnu */
+    RC_INPUT    = 3,  /* image d'entrée illisible ou incohérente */
+    RC_IMPOSS   = 4,  /* opération impossible (ex. RGB refusé) */
+    RC_INTERNAL = 5   /* allocation, écriture disque */
+};
+
+/* ------------------------------------------------------------------ */
+/* Paramètres                                                          */
+/* ------------------------------------------------------------------ */
+
+typedef enum { PT_INT, PT_FLOAT, PT_BOOL, PT_ENUM, PT_IMAGE, PT_STRING } ParamType;
+
+/* Description d'un paramètre, en miroir de "params" dans manifest.json. */
+typedef struct {
+    const char *name;
+    ParamType   type;
+    const char *def;      /* valeur par défaut (texte) ; NULL = obligatoire */
+    int         bounded;  /* 1 si min/max s'appliquent (int, float) */
+    double      min, max;
+    const char *choices;  /* enum : valeurs permises séparées par des virgules */
+} ParamSpec;
+
+#define MAX_PARAMS 16
+
+/* Paramètre tel qu'il arrive sur la ligne de commande (--param nom=valeur). */
+typedef struct {
+    char        name[64];
+    const char *value;    /* pointe dans argv, pas de copie */
+} RawParam;
+
+/* Paramètre validé : `num` est rempli pour int/float/bool (bool : 0 ou 1). */
+typedef struct {
+    const ParamSpec *spec;
+    const char      *str;
+    double           num;
+} ParamValue;
+
+typedef struct {
+    int        n;
+    ParamValue v[MAX_PARAMS];
+} Params;
+
+/* Valide les paramètres bruts contre leur spécification, applique les
+ * valeurs par défaut. Retourne RC_OK, ou RC_ARGS avec un message dans msg. */
+int params_resolve(const ParamSpec *specs, int nspecs,
+                   const RawParam *raw, int nraw,
+                   Params *out, char *msg, size_t msglen);
+
+double      params_num(const Params *p, const char *name);
+const char *params_str(const Params *p, const char *name);
+
+/* ------------------------------------------------------------------ */
+/* Contexte d'exécution : dossier de sortie, fichiers produits, erreur  */
+/* ------------------------------------------------------------------ */
+
+#define MAX_OUTPUTS 8
+
+typedef struct {
+    const char *out_dir;
+    int         n_outputs;
+    char        outputs[MAX_OUTPUTS][64];
+    char        message[256];
+} Ctx;
+
+/* Enregistre un message d'erreur et renvoie `code` (pratique : return ctx_fail(...)). */
+int ctx_fail(Ctx *ctx, int code, const char *fmt, ...);
+
+/* Écrit `im` dans out_dir/<basename>.pgm (gris) ou .ppm (couleur), selon
+ * le nombre de canaux, et l'ajoute à la liste des sorties. */
+int ctx_write_image(Ctx *ctx, const char *basename, const Image *im);
+
+/* ------------------------------------------------------------------ */
+/* Descripteur d'algorithme                                            */
+/* ------------------------------------------------------------------ */
+
+typedef enum { IN_ANY, IN_GRAY, IN_RGB } InputKind;
+
+typedef struct {
+    const char      *id;      /* identique à "id" dans manifest.json */
+    InputKind        input;   /* identique à "input" dans manifest.json */
+    const ParamSpec *params;
+    int              n_params;
+    int (*run)(const Image *in, const Params *p, Ctx *ctx);
+} Algo;
+
+/* ------------------------------------------------------------------ */
+/* Algorithmes du lot (un fichier algo_<id>.c chacun)                  */
+/* ------------------------------------------------------------------ */
+
+/* algo_invert.c */
+Image *m02_invert(const Image *in);
+extern const Algo ALGO_INVERT;
+
+#endif

@@ -1,0 +1,269 @@
+/* main.c — point d'entrée de traitimg-m02 (lot M02 : transformations
+ * ponctuelles et histogramme).
+ *
+ *   traitimg-m02 <algo_id> --in <image> --out <dossier> [--param nom=valeur]...
+ *   traitimg-m02 --list | --help | selftest
+ *
+ * Contrat (§3 du cahier des charges) :
+ *   - stdout ne reçoit QU'UNE ligne JSON (ok ou erreur) ;
+ *   - tout le reste (diagnostics) part sur stderr ;
+ *   - codes retour 0 / 2 / 3 / 4 / 5.
+ */
+#define _POSIX_C_SOURCE 200809L  /* mkdtemp, clock_gettime */
+
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "m02.h"
+#include "manifest_gen.h"   /* MANIFEST_JSON, généré par build.sh depuis manifest.json */
+
+/* ------------------------------------------------------------------ */
+/* Registre des algorithmes : ajouter une ligne par nouvel algorithme  */
+/* ------------------------------------------------------------------ */
+
+static const Algo *const ALGOS[] = {
+    &ALGO_INVERT,
+};
+#define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
+
+static const Algo *find_algo(const char *id) {
+    for (int i = 0; i < N_ALGOS; i++)
+        if (strcmp(ALGOS[i]->id, id) == 0) return ALGOS[i];
+    return NULL;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sortie JSON sur stdout                                              */
+/* ------------------------------------------------------------------ */
+
+static void json_string(FILE *f, const char *s) {
+    fputc('"', f);
+    for (; *s; s++) {
+        unsigned char c = (unsigned char)*s;
+        if (c == '"' || c == '\\') { fputc('\\', f); fputc(c, f); }
+        else if (c == '\n') fputs("\\n", f);
+        else if (c == '\t') fputs("\\t", f);
+        else if (c < 0x20)  fprintf(f, "\\u%04x", c);
+        else fputc(c, f);
+    }
+    fputc('"', f);
+}
+
+static int report_error(int code, const char *message) {
+    fprintf(stderr, "traitimg-m02: %s\n", message);
+    printf("{\"status\":\"error\",\"code\":%d,\"message\":", code);
+    json_string(stdout, message);
+    printf("}\n");
+    return code;
+}
+
+static void report_ok(const Ctx *ctx, double ms) {
+    printf("{\"status\":\"ok\",\"outputs\":[");
+    for (int i = 0; i < ctx->n_outputs; i++) {
+        if (i) putchar(',');
+        json_string(stdout, ctx->outputs[i]);
+    }
+    printf("],\"ms\":%.1f}\n", ms);
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilitaires                                                         */
+/* ------------------------------------------------------------------ */
+
+static double now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
+}
+
+/* Équivalent de `mkdir -p`, sans passer par system(). 0 si succès. */
+static int mkdir_p(const char *path) {
+    char buf[4096];
+    size_t len = strlen(path);
+    if (len == 0 || len >= sizeof buf) return -1;
+    memcpy(buf, path, len + 1);
+    for (char *p = buf + 1; *p; p++) {
+        if (*p != '/') continue;
+        *p = '\0';
+        if (mkdir(buf, 0755) != 0 && errno != EEXIST) return -1;
+        *p = '/';
+    }
+    if (mkdir(buf, 0755) != 0 && errno != EEXIST) return -1;
+    struct stat st;
+    return (stat(buf, &st) == 0 && S_ISDIR(st.st_mode)) ? 0 : -1;
+}
+
+static void usage(FILE *f) {
+    fprintf(f,
+        "traitimg-m02 : transformations ponctuelles et histogramme (lot M02)\n"
+        "\n"
+        "usage : traitimg-m02 <algo> --in <image.pgm|.ppm> --out <dossier> [--param nom=valeur]...\n"
+        "        traitimg-m02 --list     affiche manifest.json\n"
+        "        traitimg-m02 --help     affiche cette aide\n"
+        "        traitimg-m02 selftest   exécute les tests internes\n"
+        "\n"
+        "algorithmes :");
+    for (int i = 0; i < N_ALGOS; i++) fprintf(f, " %s", ALGOS[i]->id);
+    fprintf(f, "\n");
+}
+
+/* ------------------------------------------------------------------ */
+/* selftest                                                            */
+/* ------------------------------------------------------------------ */
+
+static int st_fail;
+#define CHECK(cond, what) do {                                   \
+        if (cond) fprintf(stderr, "  ok   %s\n", what);          \
+        else { fprintf(stderr, "  FAIL %s\n", what); st_fail++; } \
+    } while (0)
+
+/* Petite image déterministe : la valeur dépend de (x, y, ch). */
+static Image *make_pattern(int w, int h, int c) {
+    Image *im = img_new(w, h, c);
+    if (!im) return NULL;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+            for (int ch = 0; ch < c; ch++)
+                im->px[((size_t)y * w + x) * c + ch] =
+                    (unsigned char)((x * 37 + y * 11 + ch * 71 + 40) % 256);
+    return im;
+}
+
+static int same_image(const Image *a, const Image *b) {
+    return a && b && a->w == b->w && a->h == b->h && a->c == b->c
+        && memcmp(a->px, b->px, (size_t)a->w * a->h * a->c) == 0;
+}
+
+static void selftest_io(void) {
+    char dir[] = "/tmp/traitimg-m02-XXXXXX";
+    if (!mkdtemp(dir)) { CHECK(0, "création d'un dossier temporaire"); return; }
+
+    for (int c = 1; c <= 3; c += 2) {
+        char path[128];
+        snprintf(path, sizeof path, "%s/rt.%s", dir, c == 1 ? "pgm" : "ppm");
+        Image *a = make_pattern(13, 7, c);
+        int written = a && img_write(path, a);
+        Image *b = written ? img_read(path) : NULL;
+        CHECK(written, c == 1 ? "écriture PGM" : "écriture PPM");
+        CHECK(b && b->w == 13 && b->h == 7 && b->c == c, "dimensions relues");
+        CHECK(same_image(a, b), "aller-retour read -> write -> read identique");
+        img_free(a); img_free(b);
+        remove(path);
+    }
+    rmdir(dir);
+}
+
+static void selftest_invert(void) {
+    Image *a = make_pattern(16, 9, 3);
+    Image *b = a ? m02_invert(a) : NULL;
+    Image *c = b ? m02_invert(b) : NULL;
+    int ok = b != NULL;
+    for (size_t i = 0; ok && i < (size_t)16 * 9 * 3; i++)
+        ok = (b->px[i] == 255 - a->px[i]);
+    CHECK(ok, "invert : out = 255 - in");
+    CHECK(same_image(a, c), "invert : invert(invert(I)) = I");
+    img_free(a); img_free(b); img_free(c);
+}
+
+static int run_selftest(void) {
+    st_fail = 0;
+    fprintf(stderr, "selftest traitimg-m02\n");
+    selftest_io();
+    selftest_invert();
+    fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
+    return st_fail ? 1 : 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* main                                                                */
+/* ------------------------------------------------------------------ */
+
+int main(int argc, char **argv) {
+    if (argc < 2) {
+        usage(stderr);
+        return report_error(RC_ARGS, "missing algorithm id");
+    }
+    if (strcmp(argv[1], "--list") == 0) { fputs(MANIFEST_JSON, stdout); return 0; }
+    if (strcmp(argv[1], "--help") == 0) { usage(stdout); return 0; }
+    if (strcmp(argv[1], "selftest") == 0) return run_selftest();
+
+    const char *algo_id = argv[1];
+    const char *in_path = NULL, *out_dir = NULL;
+    RawParam raw[MAX_PARAMS];
+    int nraw = 0;
+    char msg[512];
+
+    /* 1. Lecture des arguments */
+    for (int i = 2; i < argc; i++) {
+        const char *arg = argv[i];
+        int has_value = i + 1 < argc;
+        if (strcmp(arg, "--in") == 0 && has_value) {
+            in_path = argv[++i];
+        } else if (strcmp(arg, "--out") == 0 && has_value) {
+            out_dir = argv[++i];
+        } else if (strcmp(arg, "--param") == 0 && has_value) {
+            const char *kv = argv[++i];
+            const char *eq = strchr(kv, '=');
+            if (!eq || eq == kv) {
+                snprintf(msg, sizeof msg, "bad --param '%s' (expected name=value)", kv);
+                return report_error(RC_ARGS, msg);
+            }
+            size_t klen = (size_t)(eq - kv);
+            if (nraw >= MAX_PARAMS || klen >= sizeof raw[0].name)
+                return report_error(RC_ARGS, "too many or too long parameters");
+            memcpy(raw[nraw].name, kv, klen);
+            raw[nraw].name[klen] = '\0';
+            raw[nraw].value = eq + 1;
+            nraw++;
+        } else {
+            snprintf(msg, sizeof msg, "unknown or incomplete argument '%s'", arg);
+            return report_error(RC_ARGS, msg);
+        }
+    }
+
+    /* 2. Algorithme et paramètres (avant de toucher au disque) */
+    const Algo *algo = find_algo(algo_id);
+    if (!algo) {
+        snprintf(msg, sizeof msg, "unknown algorithm '%s'", algo_id);
+        return report_error(RC_ARGS, msg);
+    }
+    Params params;
+    int rc = params_resolve(algo->params, algo->n_params, raw, nraw, &params, msg, sizeof msg);
+    if (rc != RC_OK) return report_error(rc, msg);
+    if (!out_dir) return report_error(RC_ARGS, "missing --out");
+    if (!in_path) return report_error(RC_ARGS, "missing --in");
+
+    /* 3. Image d'entrée */
+    Image *in = img_read(in_path);
+    if (!in) {
+        snprintf(msg, sizeof msg, "cannot read %s (expected PGM/PPM, maxval <= 255)", in_path);
+        return report_error(RC_INPUT, msg);
+    }
+    if ((algo->input == IN_GRAY && in->c != 1) || (algo->input == IN_RGB && in->c != 3)) {
+        snprintf(msg, sizeof msg, "%s expects a %s image", algo->id,
+                 algo->input == IN_GRAY ? "grayscale (PGM)" : "color (PPM)");
+        img_free(in);
+        return report_error(RC_IMPOSS, msg);
+    }
+
+    /* 4. Dossier de sortie puis exécution */
+    if (mkdir_p(out_dir) != 0) {
+        img_free(in);
+        snprintf(msg, sizeof msg, "cannot create output directory %s", out_dir);
+        return report_error(RC_INTERNAL, msg);
+    }
+    Ctx ctx = { .out_dir = out_dir };
+    double t0 = now_ms();
+    rc = algo->run(in, &params, &ctx);
+    double ms = now_ms() - t0;
+    img_free(in);
+
+    if (rc != RC_OK) return report_error(rc, ctx.message[0] ? ctx.message : "algorithm failed");
+    report_ok(&ctx, ms);
+    return RC_OK;
+}

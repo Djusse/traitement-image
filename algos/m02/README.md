@@ -1,0 +1,81 @@
+# Lot M02 — Transformations ponctuelles et histogramme
+
+**Responsable** : Joel Taba  
+**Langage** : C (C11, libc + libm uniquement)  
+**Statut** : En cours
+
+## 📋 Algorithmes
+
+| ID | Priorité | Description | Statut |
+|---|---|---|---|
+| `contrast_linear` | O | Étirement linéaire `[min,max]` → `[0,255]` | ❌ |
+| `contrast_saturate` | O | Étirement linéaire avec saturation `[smin,smax]` | ❌ |
+| `contrast_piecewise` | O | Transformation linéaire par morceaux (2 points) | ❌ |
+| `gamma` | O | Correction gamma `255·(v/255)^γ` | ❌ |
+| `invert` | O | Négatif `255 − v` (gris ou couleur, par canal) | ✅ |
+| `equalize_global` | O | Égalisation d'histogramme globale | ❌ |
+| `equalize_local` | O | Égalisation d'histogramme dans une fenêtre `w×w` | ❌ |
+| `hist_match` | O | Spécification d'histogramme sur une image de référence | ❌ |
+| `lut_demo` | B | Application d'une LUT fournie en CSV | ❌ |
+| `stretch_auto` | B | Étirement entre deux percentiles | ❌ |
+
+**Légende** : O = Obligatoire, B = Bonus, ✅ = Terminé et testé, 🚧 = En cours, ❌ = Pas commencé
+
+## 🏗️ Build
+
+```bash
+./build.sh
+# Génère bin/traitimg-m02
+```
+
+**Dépendances** : `gcc` uniquement. `build.sh` convertit `manifest.json` en
+`build/manifest_gen.h` (ignoré par Git) pour que `--list` affiche toujours
+exactement le manifeste.
+
+## ✅ Tests
+
+```bash
+bin/traitimg-m02 --list
+bin/traitimg-m02 selftest        # tests internes (résumé sur stderr)
+tests/run_tests.sh               # selftest + cas de tests/cases.json
+python3 ../../tools/validate.py m02   # validation complète du chef
+```
+
+Images de test : `tests/images/gray.pgm` (256×256) et `tests/images/color.ppm`
+(128×128), générées par `python3 tests/gen_images.py` (déterministe).
+
+## 🎯 Exemples d'utilisation
+
+```bash
+bin/traitimg-m02 invert --in tests/images/gray.pgm  --out /tmp/out   # -> result.pgm
+bin/traitimg-m02 invert --in tests/images/color.ppm --out /tmp/out   # -> result.ppm
+```
+
+## 📝 Notes d'implémentation
+
+- **Un fichier par algorithme** : `src/algo_<id>.c` contient une fonction de
+  calcul pure (`m02_<id>`, utilisée aussi par le selftest) et un descripteur
+  `ALGO_<ID>` (id, type d'entrée, paramètres, fonction d'exécution).
+- **Ajouter un algorithme** : créer `src/algo_<id>.c`, déclarer ses deux
+  symboles dans `src/m02.h`, ajouter `&ALGO_<ID>` dans le tableau `ALGOS` de
+  `src/main.c`, et son entrée dans `manifest.json`.
+- **Paramètres** : validés dans `src/common.c` (type, bornes, enum, nom
+  inconnu) → code 2 sans jamais corriger une valeur en silence.
+- **Couleur** : pour les algorithmes déclarés `"input": "any"`, une entrée PPM
+  produit `result.ppm` (indiqué dans `notes` du manifeste et dans la ligne
+  JSON de stdout).
+- Transformations ponctuelles calculées via une LUT de 256 entrées (cours,
+  chapitre 2).
+
+## ⚠️ Limitations connues
+
+- `src/imgio.c` (copie non modifiable de `shared/imgio/`) saute tous les
+  blancs après l'en-tête P5/P6 : une image dont le premier pixel vaut 9, 10,
+  13, 32 ou 35 est mal lue. Signalé à M01.
+
+## 📅 Journal de développement
+
+| Date | Action |
+|---|---|
+| 2026-12-23 | Initialisation du lot (C, imgio, build.sh) |
+| 2026-12-23 | Ossature commune (CLI, paramètres, selftest) + `invert` |
