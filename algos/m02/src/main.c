@@ -34,6 +34,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_CONTRAST_PIECEWISE,
     &ALGO_EQUALIZE_GLOBAL,
     &ALGO_EQUALIZE_LOCAL,
+    &ALGO_HIST_MATCH,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -325,6 +326,28 @@ static void selftest_equalize_local(void) {
     img_free(a); img_free(u); img_free(uo);
 }
 
+static void selftest_hist_match(void) {
+    /* Source 10,20,30,40 (Cs = .25 .5 .75 1) ; référence 0,255 (Cr(0) = .5,
+     * Cr(255) = 1) : plus petit z avec Cr(z) >= Cs(v) -> 0,0,255,255. */
+    Image *s = img_new(4, 1, 1), *r = img_new(2, 1, 1);
+    if (s) { s->px[0] = 10; s->px[1] = 20; s->px[2] = 30; s->px[3] = 40; }
+    if (r) { r->px[0] = 0; r->px[1] = 255; }
+    Image *o = (s && r) ? m02_hist_match(s, r) : NULL;
+    CHECK(o && o->px[0] == 0 && o->px[1] == 0 && o->px[2] == 255 && o->px[3] == 255,
+          "hist_match : 10,20,30,40 sur réf. {0,255} -> 0,0,255,255");
+
+    /* Une image spécifiée sur elle-même ne change pas (gris et couleur). */
+    Image *g = make_pattern(19, 11, 1), *c = make_pattern(19, 11, 3);
+    Image *go = g ? m02_hist_match(g, g) : NULL, *co = c ? m02_hist_match(c, c) : NULL;
+    CHECK(same_image(g, go) && same_image(c, co), "hist_match : réf. = source -> identité");
+
+    /* Nombres de canaux différents : refusé. */
+    Image *bad = (g && c) ? m02_hist_match(g, c) : NULL;
+    CHECK(g && c && bad == NULL, "hist_match : gris contre couleur refusé");
+    img_free(s); img_free(r); img_free(o); img_free(g); img_free(c);
+    img_free(go); img_free(co); img_free(bad);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m02\n");
@@ -336,6 +359,7 @@ static int run_selftest(void) {
     selftest_contrast_piecewise();
     selftest_equalize_global();
     selftest_equalize_local();
+    selftest_hist_match();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

@@ -161,3 +161,30 @@ int ctx_write_image(Ctx *ctx, const char *basename, const Image *im) {
     ctx->n_outputs++;
     return RC_OK;
 }
+
+FILE *ctx_open_output(Ctx *ctx, const char *filename) {
+    if (ctx->n_outputs >= MAX_OUTPUTS) {
+        ctx_fail(ctx, RC_INTERNAL, "too many outputs");
+        return NULL;
+    }
+    char path[4096];
+    int n = snprintf(path, sizeof path, "%s/%s", ctx->out_dir, filename);
+    if (n < 0 || (size_t)n >= sizeof path) {
+        ctx_fail(ctx, RC_INTERNAL, "output path too long");
+        return NULL;
+    }
+    FILE *f = fopen(path, "wb");
+    if (!f) {
+        ctx_fail(ctx, RC_INTERNAL, "cannot write %s", path);
+        return NULL;
+    }
+    snprintf(ctx->outputs[ctx->n_outputs], sizeof ctx->outputs[0], "%s", filename);
+    ctx->n_outputs++;
+    return f;
+}
+
+int ctx_close_output(Ctx *ctx, FILE *f) {
+    int bad = ferror(f);
+    if (fclose(f) != 0) bad = 1;
+    return bad ? ctx_fail(ctx, RC_INTERNAL, "error while writing an output file") : RC_OK;
+}

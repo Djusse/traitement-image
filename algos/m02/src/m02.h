@@ -9,6 +9,7 @@
 #define M02_H
 
 #include <stddef.h>
+#include <stdio.h>
 #include "imgio.h"
 
 /* Codes retour imposés par le contrat (§3.7 du cahier des charges). */
@@ -85,6 +86,13 @@ int ctx_fail(Ctx *ctx, int code, const char *fmt, ...);
  * le nombre de canaux, et l'ajoute à la liste des sorties. */
 int ctx_write_image(Ctx *ctx, const char *basename, const Image *im);
 
+/* Ouvre out_dir/<filename> en écriture (ex. un .json) et l'ajoute à la liste
+ * des sorties. NULL en cas d'échec (message déjà rempli : renvoyer
+ * RC_INTERNAL). Toujours refermer avec ctx_close_output, qui vérifie que
+ * l'écriture a réussi (renvoie RC_OK ou RC_INTERNAL). */
+FILE *ctx_open_output(Ctx *ctx, const char *filename);
+int   ctx_close_output(Ctx *ctx, FILE *f);
+
 /* ------------------------------------------------------------------ */
 /* Descripteur d'algorithme                                            */
 /* ------------------------------------------------------------------ */
@@ -130,5 +138,9 @@ extern const Algo ALGO_EQUALIZE_GLOBAL;
 /* algo_equalize_local.c — gris, fenêtre impaire (NULL sinon) */
 Image *m02_equalize_local(const Image *in, int win);
 extern const Algo ALGO_EQUALIZE_LOCAL;
+
+/* algo_hist_match.c — même nombre de canaux requis (NULL sinon) */
+Image *m02_hist_match(const Image *in, const Image *ref);
+extern const Algo ALGO_HIST_MATCH;
 
 #endif

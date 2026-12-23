@@ -15,7 +15,7 @@
 | `invert` | O | Négatif `255 − v` (gris ou couleur, par canal) | ✅ |
 | `equalize_global` | O | Égalisation d'histogramme globale (4 étapes du cours), gris uniquement | ✅ |
 | `equalize_local` | O | Égalisation d'histogramme dans une fenêtre `w×w` (impaire, 3–31), gris uniquement | ✅ |
-| `hist_match` | O | Spécification d'histogramme sur une image de référence | ❌ |
+| `hist_match` | O | Spécification d'histogramme sur une image de référence (+ `histogram.json`) | ✅ |
 | `lut_demo` | B | Application d'une LUT fournie en CSV | ❌ |
 | `stretch_auto` | B | Étirement entre deux percentiles | ❌ |
 
@@ -56,6 +56,8 @@ bin/traitimg-m02 contrast_piecewise --in tests/images/gray.pgm --out /tmp/out \
     --param p1x=100 --param p1y=20 --param p2x=150 --param p2y=235
 bin/traitimg-m02 equalize_global --in tests/images/gray.pgm --out /tmp/out
 bin/traitimg-m02 equalize_local --in tests/images/gray.pgm --out /tmp/out --param window=15
+bin/traitimg-m02 hist_match --in tests/images/gray.pgm --out /tmp/out \
+    --param ref="$PWD/tests/expected/equalize_global_gray.pgm"   # -> result.pgm + histogram.json
 ```
 
 ## 📝 Notes d'implémentation
@@ -78,7 +80,9 @@ bin/traitimg-m02 equalize_local --in tests/images/gray.pgm --out /tmp/out --para
 
 - `src/imgio.c` (copie non modifiable de `shared/imgio/`) saute tous les
   blancs après l'en-tête P5/P6 : une image dont le premier pixel vaut 9, 10,
-  13, 32 ou 35 est mal lue. Signalé à M01.
+  13, 32 ou 35 est mal lue (code 3). Signalé à M01. Cas réel : `gamma` avec
+  γ = 2.2 sur `tests/images/gray.pgm` produit une image dont le premier pixel
+  vaut 9 ; elle ne peut plus servir d'entrée ni de référence.
 - `contrast_linear` : une image uniforme (min = max) est recopiée telle quelle
   (pas de dynamique à étirer, division par zéro évitée).
 - `contrast_saturate` : `smin >= smax` est refusé (code 2). Des bornes hors de
@@ -91,6 +95,8 @@ bin/traitimg-m02 equalize_local --in tests/images/gray.pgm --out /tmp/out --para
   une image uniforme devient blanche.
 - `equalize_local` : gris uniquement, fenêtre impaire (paire refusée, code 2),
   bords en `replicate`. Histogramme glissant : 0,04 s sur 512×512 avec w = 31.
+- `hist_match` : les deux images doivent avoir le même nombre de canaux (sinon
+  code 3) ; leurs tailles peuvent différer. Référence illisible : code 3.
 
 ## 📅 Journal de développement
 
@@ -104,3 +110,4 @@ bin/traitimg-m02 equalize_local --in tests/images/gray.pgm --out /tmp/out --para
 | 2026-12-23 | `contrast_piecewise` |
 | 2026-12-23 | `equalize_global` |
 | 2026-12-23 | `equalize_local` |
+| 2026-12-23 | `hist_match` — 8/8 algorithmes obligatoires terminés |

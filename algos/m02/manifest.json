@@ -115,6 +115,22 @@
           "default": 7, "min": 3, "max": 31, "step": 2 }
       ],
       "notes": "Image en niveaux de gris uniquement. La taille de fenêtre doit être impaire (sinon erreur). Bords en mode replicate. Amplifie le bruit dans les zones uniformes."
+    },
+    {
+      "id": "hist_match",
+      "label": "Spécification d'histogramme",
+      "chapter": 2,
+      "summary": "Transforme l'image pour que son histogramme se rapproche de celui d'une image de référence : chaque niveau prend le niveau de la référence qui a la même proportion de pixels plus sombres.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image spécifiée" },
+        { "file": "histogram.json", "type": "json", "label": "Histogrammes (source, référence, résultat) et LUT" }
+      ],
+      "params": [
+        { "name": "ref", "label": "Image de référence", "type": "image" }
+      ],
+      "notes": "Les deux images doivent avoir le même nombre de canaux (toutes deux grises ou toutes deux couleur), mais peuvent avoir des tailles différentes. Sur une image couleur, chaque canal est traité séparément et l'image s'appelle result.ppm."
     }
   ]
 }

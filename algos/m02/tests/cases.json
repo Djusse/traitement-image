@@ -235,5 +235,56 @@
       "result.pgm": "tests/expected/equalize_local_gray_w15.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "hist_match — gris vers l'image égalisée",
+    "algo": "hist_match",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ref": "tests/expected/equalize_global_gray.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/hist_match_gray_to_equalized.pgm",
+      "histogram.json": "tests/expected/hist_match_gray_to_equalized.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "hist_match — gris vers une image saturée",
+    "algo": "hist_match",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ref": "tests/expected/contrast_saturate_gray_90_160.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/hist_match_gray_to_saturated.pgm",
+      "histogram.json": "tests/expected/hist_match_gray_to_saturated.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "hist_match — couleur (canal par canal)",
+    "algo": "hist_match",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "ref": "tests/expected/gamma_color_0.45.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/hist_match_color.ppm",
+      "histogram.json": "tests/expected/hist_match_color.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "hist_match — référence = source : identité",
+    "algo": "hist_match",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ref": "tests/images/gray.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
   }
 ]
