@@ -213,5 +213,27 @@
       "result.pgm": "tests/expected/equalize_global_gray.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "equalize_local — fenêtre 7 (défaut)",
+    "algo": "equalize_local",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/equalize_local_gray_w7.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "equalize_local — fenêtre 15",
+    "algo": "equalize_local",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "window": 15
+    },
+    "expected": {
+      "result.pgm": "tests/expected/equalize_local_gray_w15.pgm"
+    },
+    "tolerance": 0
   }
 ]

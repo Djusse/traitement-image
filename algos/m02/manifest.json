@@ -99,6 +99,22 @@
       ],
       "params": [],
       "notes": "Image en niveaux de gris uniquement : convertir d'abord une image couleur (M01, gray_from_rgb). Une image uniforme devient blanche."
+    },
+    {
+      "id": "equalize_local",
+      "label": "Égalisation d'histogramme (locale)",
+      "chapter": 2,
+      "summary": "Égalise chaque pixel par rapport à l'histogramme de sa fenêtre w×w (et non de toute l'image) : les détails peu contrastés ressortent partout, y compris dans les zones sombres ou claires.",
+      "status": "obligatoire",
+      "input": "gray",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image égalisée localement" }
+      ],
+      "params": [
+        { "name": "window", "label": "Taille de la fenêtre (impaire)", "type": "int",
+          "default": 7, "min": 3, "max": 31, "step": 2 }
+      ],
+      "notes": "Image en niveaux de gris uniquement. La taille de fenêtre doit être impaire (sinon erreur). Bords en mode replicate. Amplifie le bruit dans les zones uniformes."
     }
   ]
 }

@@ -33,6 +33,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_CONTRAST_SATURATE,
     &ALGO_CONTRAST_PIECEWISE,
     &ALGO_EQUALIZE_GLOBAL,
+    &ALGO_EQUALIZE_LOCAL,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -287,6 +288,43 @@ static void selftest_equalize_global(void) {
     img_free(a); img_free(b); img_free(c); img_free(d); img_free(u); img_free(uo);
 }
 
+/* Version naïve de equalize_local (fenêtre parcourue entièrement pour chaque
+ * pixel) : lente mais évidente, elle sert de référence à la version rapide. */
+static Image *equalize_local_naive(const Image *in, int win) {
+    Image *out = img_new(in->w, in->h, 1);
+    if (!out) return NULL;
+    int r = win / 2;
+    for (int y = 0; y < in->h; y++)
+        for (int x = 0; x < in->w; x++) {
+            int v = in->px[(size_t)y * in->w + x], count = 0;
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                    if (img_get_border(in, x + dx, y + dy, 0, 1) <= v) count++;
+            img_set(out, x, y, 0, (double)count / ((double)win * win) * 255.0);
+        }
+    return out;
+}
+
+static void selftest_equalize_local(void) {
+    Image *a = make_pattern(23, 17, 1);
+    int all_ok = 1;
+    for (int win = 3; win <= 31; win += 4) {   /* 31 > image : tout en replicate */
+        Image *fast  = a ? m02_equalize_local(a, win) : NULL;
+        Image *naive = a ? equalize_local_naive(a, win) : NULL;
+        if (!same_image(fast, naive)) all_ok = 0;
+        img_free(fast); img_free(naive);
+    }
+    CHECK(all_ok, "equalize_local : histogramme glissant = version naïve (w = 3..31)");
+
+    Image *u = img_new(5, 4, 1);
+    if (u) memset(u->px, 90, 20);
+    Image *uo = u ? m02_equalize_local(u, 7) : NULL;
+    int white = uo != NULL;
+    for (int i = 0; white && i < 20; i++) white = (uo->px[i] == 255);
+    CHECK(white, "equalize_local : image uniforme -> 255");
+    img_free(a); img_free(u); img_free(uo);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m02\n");
@@ -297,6 +335,7 @@ static int run_selftest(void) {
     selftest_contrast_saturate();
     selftest_contrast_piecewise();
     selftest_equalize_global();
+    selftest_equalize_local();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

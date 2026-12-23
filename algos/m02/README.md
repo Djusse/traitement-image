@@ -14,7 +14,7 @@
 | `gamma` | O | Correction gamma `255·(v/255)^γ`, γ ∈ [0.1, 5] | ✅ |
 | `invert` | O | Négatif `255 − v` (gris ou couleur, par canal) | ✅ |
 | `equalize_global` | O | Égalisation d'histogramme globale (4 étapes du cours), gris uniquement | ✅ |
-| `equalize_local` | O | Égalisation d'histogramme dans une fenêtre `w×w` | ❌ |
+| `equalize_local` | O | Égalisation d'histogramme dans une fenêtre `w×w` (impaire, 3–31), gris uniquement | ✅ |
 | `hist_match` | O | Spécification d'histogramme sur une image de référence | ❌ |
 | `lut_demo` | B | Application d'une LUT fournie en CSV | ❌ |
 | `stretch_auto` | B | Étirement entre deux percentiles | ❌ |
@@ -55,6 +55,7 @@ bin/traitimg-m02 contrast_saturate --in tests/images/gray.pgm --out /tmp/out --p
 bin/traitimg-m02 contrast_piecewise --in tests/images/gray.pgm --out /tmp/out \
     --param p1x=100 --param p1y=20 --param p2x=150 --param p2y=235
 bin/traitimg-m02 equalize_global --in tests/images/gray.pgm --out /tmp/out
+bin/traitimg-m02 equalize_local --in tests/images/gray.pgm --out /tmp/out --param window=15
 ```
 
 ## 📝 Notes d'implémentation
@@ -88,6 +89,8 @@ bin/traitimg-m02 equalize_global --in tests/images/gray.pgm --out /tmp/out
 - `equalize_global` : gris uniquement (couleur refusée, code 4). Formule du
   cours `C(f)·255` : le niveau le plus sombre ne devient pas forcément 0, et
   une image uniforme devient blanche.
+- `equalize_local` : gris uniquement, fenêtre impaire (paire refusée, code 2),
+  bords en `replicate`. Histogramme glissant : 0,04 s sur 512×512 avec w = 31.
 
 ## 📅 Journal de développement
 
@@ -100,3 +103,4 @@ bin/traitimg-m02 equalize_global --in tests/images/gray.pgm --out /tmp/out
 | 2026-12-23 | `contrast_saturate` |
 | 2026-12-23 | `contrast_piecewise` |
 | 2026-12-23 | `equalize_global` |
+| 2026-12-23 | `equalize_local` |

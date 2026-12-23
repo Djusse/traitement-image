@@ -127,4 +127,8 @@ extern const Algo ALGO_CONTRAST_PIECEWISE;
 Image *m02_equalize_global(const Image *in);
 extern const Algo ALGO_EQUALIZE_GLOBAL;
 
+/* algo_equalize_local.c — gris, fenêtre impaire (NULL sinon) */
+Image *m02_equalize_local(const Image *in, int win);
+extern const Algo ALGO_EQUALIZE_LOCAL;
+
 #endif
