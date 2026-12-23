@@ -2,7 +2,7 @@
 
 **Responsable** : Joel Taba  
 **Langage** : C (C11, libc + libm uniquement)  
-**Statut** : En cours
+**Statut** : Prêt pour intégration (8/8 obligatoires, 2/2 bonus)
 
 ## 📋 Algorithmes
 
@@ -17,7 +17,7 @@
 | `equalize_local` | O | Égalisation d'histogramme dans une fenêtre `w×w` (impaire, 3–31), gris uniquement | ✅ |
 | `hist_match` | O | Spécification d'histogramme sur une image de référence (+ `histogram.json`) | ✅ |
 | `lut_demo` | B | Application d'une LUT de 256 valeurs fournie en CSV (défaut : identité) | ✅ |
-| `stretch_auto` | B | Étirement entre deux percentiles | ❌ |
+| `stretch_auto` | B | Étirement entre deux percentiles (robuste aux pixels aberrants) | ✅ |
 
 **Légende** : O = Obligatoire, B = Bonus, ✅ = Terminé et testé, 🚧 = En cours, ❌ = Pas commencé
 
@@ -41,8 +41,9 @@ tests/run_tests.sh               # selftest + cas de tests/cases.json
 python3 ../../tools/validate.py m02   # validation complète du chef
 ```
 
-Images de test : `tests/images/gray.pgm` (256×256) et `tests/images/color.ppm`
-(128×128), générées par `python3 tests/gen_images.py` (déterministe).
+Images de test : `tests/images/gray.pgm` (256×256), `tests/images/gray_outliers.pgm`
+(la même avec quelques pixels à 0 et 255) et `tests/images/color.ppm` (128×128),
+générées par `python3 tests/gen_images.py` (déterministe).
 
 ## 🎯 Exemples d'utilisation
 
@@ -61,6 +62,7 @@ bin/traitimg-m02 hist_match --in tests/images/gray.pgm --out /tmp/out \
 # lut_demo : table de 256 valeurs (ici un négatif, générée avec seq)
 bin/traitimg-m02 lut_demo --in tests/images/gray.pgm --out /tmp/out \
     --param table="$(seq -s, 255 -1 0)"
+bin/traitimg-m02 stretch_auto --in tests/images/gray_outliers.pgm --out /tmp/out --param low=1 --param high=99
 ```
 
 ## 📝 Notes d'implémentation
@@ -102,6 +104,9 @@ bin/traitimg-m02 lut_demo --in tests/images/gray.pgm --out /tmp/out \
   code 3) ; leurs tailles peuvent différer. Référence illisible : code 3.
 - `lut_demo` : exactement 256 entiers 0–255 séparés par des virgules (espaces
   tolérés). Toute autre table est refusée (code 2), jamais complétée.
+- `stretch_auto` : `low >= high` refusé (code 2). Percentiles : `lo` = plus
+  petit niveau v avec cum(v) > low % · N, `hi` = plus petit v avec
+  cum(v) ≥ high % · N (0 % → min, 100 % → max). Si `hi <= lo`, image recopiée.
 
 ## 📅 Journal de développement
 
@@ -117,3 +122,4 @@ bin/traitimg-m02 lut_demo --in tests/images/gray.pgm --out /tmp/out \
 | 2026-12-23 | `equalize_local` |
 | 2026-12-23 | `hist_match` — 8/8 algorithmes obligatoires terminés |
 | 2026-12-23 | `lut_demo` (bonus) |
+| 2026-12-23 | `stretch_auto` (bonus) — lot complet, 10/10 |

@@ -148,4 +148,8 @@ int    m02_parse_lut(const char *text, unsigned char lut[256], char *msg, size_t
 Image *m02_lut_apply(const Image *in, const unsigned char lut[256]);
 extern const Algo ALGO_LUT_DEMO;
 
+/* algo_stretch_auto.c (bonus) — percentiles en %, suppose low < high */
+Image *m02_stretch_auto(const Image *in, double low, double high);
+extern const Algo ALGO_STRETCH_AUTO;
+
 #endif

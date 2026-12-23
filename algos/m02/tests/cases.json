@@ -332,5 +332,61 @@
       "result.pgm": "tests/expected/lut_demo_gray_threshold.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — défauts 1 % / 99 %",
+    "algo": "stretch_auto",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/stretch_auto_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — robuste aux pixels aberrants",
+    "algo": "stretch_auto",
+    "input": "tests/images/gray_outliers.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/stretch_auto_gray_outliers.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — 5 % / 95 %",
+    "algo": "stretch_auto",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "low": 5.0,
+      "high": 95.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/stretch_auto_gray_5_95.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — couleur (percentiles par canal)",
+    "algo": "stretch_auto",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/stretch_auto_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — 0 % / 100 % = contrast_linear",
+    "algo": "stretch_auto",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "low": 0.0,
+      "high": 100.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/contrast_linear_gray.pgm"
+    },
+    "tolerance": 0
   }
 ]

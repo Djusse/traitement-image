@@ -36,6 +36,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_EQUALIZE_LOCAL,
     &ALGO_HIST_MATCH,
     &ALGO_LUT_DEMO,
+    &ALGO_STRETCH_AUTO,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -380,6 +381,32 @@ static void selftest_lut_demo(void) {
     img_free(a); img_free(b); img_free(c);
 }
 
+static void selftest_stretch_auto(void) {
+    /* 100 pixels de niveaux 0..99 : cum(v) = v + 1.
+     * low = 1  -> plus petit v avec v + 1 >  1  -> lo = 1
+     * high = 99 -> plus petit v avec v + 1 >= 99 -> hi = 98
+     * 0 -> 0 (saturé), 1 -> 0, 50 -> 255·49/97 = 128.8 -> 129, 98 -> 255, 99 -> 255 */
+    Image *a = img_new(100, 1, 1);
+    if (a) for (int i = 0; i < 100; i++) a->px[i] = (unsigned char)i;
+    Image *b = a ? m02_stretch_auto(a, 1.0, 99.0) : NULL;
+    CHECK(b && b->px[0] == 0 && b->px[1] == 0 && b->px[50] == 129 && b->px[98] == 255 && b->px[99] == 255,
+          "stretch_auto : 1 %/99 % sur 0..99 -> lo = 1, hi = 98");
+
+    /* low = 0, high = 100 : exactement contrast_linear (gris et couleur). */
+    Image *g = make_pattern(21, 13, 1), *c = make_pattern(21, 13, 3);
+    Image *g1 = g ? m02_stretch_auto(g, 0.0, 100.0) : NULL, *g2 = g ? m02_contrast_linear(g) : NULL;
+    Image *c1 = c ? m02_stretch_auto(c, 0.0, 100.0) : NULL, *c2 = c ? m02_contrast_linear(c) : NULL;
+    CHECK(same_image(g1, g2) && same_image(c1, c2), "stretch_auto : 0 %/100 % = contrast_linear");
+
+    /* Image uniforme : recopie. */
+    Image *u = img_new(3, 3, 1);
+    if (u) memset(u->px, 90, 9);
+    Image *uo = u ? m02_stretch_auto(u, 1.0, 99.0) : NULL;
+    CHECK(same_image(u, uo), "stretch_auto : image uniforme inchangée");
+    img_free(a); img_free(b); img_free(g); img_free(c); img_free(g1); img_free(g2);
+    img_free(c1); img_free(c2); img_free(u); img_free(uo);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m02\n");
@@ -393,6 +420,7 @@ static int run_selftest(void) {
     selftest_equalize_local();
     selftest_hist_match();
     selftest_lut_demo();
+    selftest_stretch_auto();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }
