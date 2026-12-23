@@ -33,6 +33,19 @@
           "default": 1.0, "min": 0.1, "max": 5.0, "step": 0.1 }
       ],
       "notes": "Sur une image couleur (PPM), la sortie s'appelle result.ppm. Pour compenser un écran de gamma 2.2, utiliser γ ≈ 0.45."
+    },
+    {
+      "id": "contrast_linear",
+      "label": "Contraste : transformation linéaire",
+      "chapter": 2,
+      "summary": "Étire la dynamique [min, max] de l'image sur toute la plage [0, 255] : out = 255·(in − min)/(max − min). Sans effet si l'histogramme occupe déjà toute la plage.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image étirée" }
+      ],
+      "params": [],
+      "notes": "Sur une image couleur (PPM), chaque canal est étiré avec ses propres min et max, et la sortie s'appelle result.ppm. Une image uniforme (min = max) est recopiée telle quelle."
     }
   ]
 }

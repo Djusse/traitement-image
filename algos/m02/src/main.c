@@ -29,6 +29,7 @@
 static const Algo *const ALGOS[] = {
     &ALGO_INVERT,
     &ALGO_GAMMA,
+    &ALGO_CONTRAST_LINEAR,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -188,12 +189,41 @@ static void selftest_gamma(void) {
     img_free(a); img_free(id); img_free(e); img_free(g2); img_free(g5);
 }
 
+static void selftest_contrast_linear(void) {
+    /* Gris : dynamique [50, 150] -> [0, 255]. 100 -> 127.5 -> 128. */
+    Image *a = img_new(4, 1, 1);
+    if (a) { a->px[0] = 50; a->px[1] = 100; a->px[2] = 150; a->px[3] = 75; }
+    Image *b = a ? m02_contrast_linear(a) : NULL;
+    CHECK(b && b->px[0] == 0 && b->px[1] == 128 && b->px[2] == 255 && b->px[3] == 64,
+          "contrast_linear : 50,100,150,75 -> 0,128,255,64");
+
+    /* Image uniforme : pas de dynamique, recopie à l'identique. */
+    Image *u = img_new(3, 3, 1);
+    if (u) memset(u->px, 90, 9);
+    Image *uo = u ? m02_contrast_linear(u) : NULL;
+    CHECK(same_image(u, uo), "contrast_linear : image uniforme inchangée");
+
+    /* Couleur : chaque canal a ses propres min/max. */
+    Image *c = img_new(2, 1, 3);
+    if (c) {
+        unsigned char v[6] = { 10, 100, 0,   20, 200, 0 };  /* B uniforme */
+        memcpy(c->px, v, 6);
+    }
+    Image *co = c ? m02_contrast_linear(c) : NULL;
+    CHECK(co && co->px[0] == 0 && co->px[3] == 255     /* R : [10,20]   */
+             && co->px[1] == 0 && co->px[4] == 255     /* G : [100,200] */
+             && co->px[2] == 0 && co->px[5] == 0,      /* B : uniforme  */
+          "contrast_linear : couleur, étirement canal par canal");
+    img_free(a); img_free(b); img_free(u); img_free(uo); img_free(c); img_free(co);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m02\n");
     selftest_io();
     selftest_invert();
     selftest_gamma();
+    selftest_contrast_linear();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

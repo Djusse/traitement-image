@@ -8,7 +8,7 @@
 
 | ID | Priorité | Description | Statut |
 |---|---|---|---|
-| `contrast_linear` | O | Étirement linéaire `[min,max]` → `[0,255]` | ❌ |
+| `contrast_linear` | O | Étirement linéaire `[min,max]` → `[0,255]` (par canal en couleur) | ✅ |
 | `contrast_saturate` | O | Étirement linéaire avec saturation `[smin,smax]` | ❌ |
 | `contrast_piecewise` | O | Transformation linéaire par morceaux (2 points) | ❌ |
 | `gamma` | O | Correction gamma `255·(v/255)^γ`, γ ∈ [0.1, 5] | ✅ |
@@ -50,6 +50,7 @@ Images de test : `tests/images/gray.pgm` (256×256) et `tests/images/color.ppm`
 bin/traitimg-m02 invert --in tests/images/gray.pgm  --out /tmp/out   # -> result.pgm
 bin/traitimg-m02 invert --in tests/images/color.ppm --out /tmp/out   # -> result.ppm
 bin/traitimg-m02 gamma  --in tests/images/gray.pgm  --out /tmp/out --param gamma=0.45
+bin/traitimg-m02 contrast_linear --in tests/images/gray.pgm --out /tmp/out
 ```
 
 ## 📝 Notes d'implémentation
@@ -73,6 +74,8 @@ bin/traitimg-m02 gamma  --in tests/images/gray.pgm  --out /tmp/out --param gamma
 - `src/imgio.c` (copie non modifiable de `shared/imgio/`) saute tous les
   blancs après l'en-tête P5/P6 : une image dont le premier pixel vaut 9, 10,
   13, 32 ou 35 est mal lue. Signalé à M01.
+- `contrast_linear` : une image uniforme (min = max) est recopiée telle quelle
+  (pas de dynamique à étirer, division par zéro évitée).
 
 ## 📅 Journal de développement
 
@@ -81,3 +84,4 @@ bin/traitimg-m02 gamma  --in tests/images/gray.pgm  --out /tmp/out --param gamma
 | 2026-12-23 | Initialisation du lot (C, imgio, build.sh) |
 | 2026-12-23 | Ossature commune (CLI, paramètres, selftest) + `invert` |
 | 2026-12-23 | `gamma` |
+| 2026-12-23 | `contrast_linear` |

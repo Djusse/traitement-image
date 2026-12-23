@@ -111,4 +111,8 @@ extern const Algo ALGO_INVERT;
 Image *m02_gamma(const Image *in, double gamma);
 extern const Algo ALGO_GAMMA;
 
+/* algo_contrast_linear.c */
+Image *m02_contrast_linear(const Image *in);
+extern const Algo ALGO_CONTRAST_LINEAR;
+
 #endif

@@ -64,5 +64,35 @@
       "result.ppm": "tests/expected/gamma_color_0.45.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "contrast_linear — gris [54,200] -> [0,255]",
+    "algo": "contrast_linear",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/contrast_linear_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_linear — couleur (min/max par canal)",
+    "algo": "contrast_linear",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/contrast_linear_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_linear — image déjà étirée inchangée",
+    "algo": "contrast_linear",
+    "input": "tests/expected/contrast_linear_gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/contrast_linear_gray.pgm"
+    },
+    "tolerance": 0
   }
 ]
