@@ -4,7 +4,9 @@
     "algo": "invert",
     "input": "tests/images/gray.pgm",
     "params": {},
-    "expected": { "result.pgm": "tests/expected/invert_gray.pgm" },
+    "expected": {
+      "result.pgm": "tests/expected/invert_gray.pgm"
+    },
     "tolerance": 0
   },
   {
@@ -12,7 +14,55 @@
     "algo": "invert",
     "input": "tests/images/color.ppm",
     "params": {},
-    "expected": { "result.ppm": "tests/expected/invert_color.ppm" },
+    "expected": {
+      "result.ppm": "tests/expected/invert_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gamma 0.5 — éclaircit (gris)",
+    "algo": "gamma",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "gamma": 0.5
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gamma_gray_0.5.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gamma 2.2 — assombrit (gris)",
+    "algo": "gamma",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "gamma": 2.2
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gamma_gray_2.2.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gamma 1.0 par défaut = identité",
+    "algo": "gamma",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gamma 0.45 — couleur (par canal)",
+    "algo": "gamma",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "gamma": 0.45
+    },
+    "expected": {
+      "result.ppm": "tests/expected/gamma_color_0.45.ppm"
+    },
     "tolerance": 0
   }
 ]

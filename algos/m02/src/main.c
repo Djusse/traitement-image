@@ -28,6 +28,7 @@
 
 static const Algo *const ALGOS[] = {
     &ALGO_INVERT,
+    &ALGO_GAMMA,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -170,11 +171,29 @@ static void selftest_invert(void) {
     img_free(a); img_free(b); img_free(c);
 }
 
+static void selftest_gamma(void) {
+    Image *a = make_pattern(16, 16, 1);
+    Image *id = a ? m02_gamma(a, 1.0) : NULL;
+    CHECK(same_image(a, id), "gamma : gamma = 1 est l'identité");
+
+    /* Valeurs calculées à la main : 255·(v/255)^γ arrondi. */
+    Image *e = img_new(4, 1, 1);
+    if (e) { e->px[0] = 0; e->px[1] = 64; e->px[2] = 128; e->px[3] = 255; }
+    Image *g2 = e ? m02_gamma(e, 2.0) : NULL;   /* 0, 16.06, 64.25, 255 */
+    Image *g5 = e ? m02_gamma(e, 0.5) : NULL;   /* 0, 127.75, 180.67, 255 */
+    CHECK(g2 && g2->px[0] == 0 && g2->px[1] == 16 && g2->px[2] == 64 && g2->px[3] == 255,
+          "gamma = 2   : 0,64,128,255 -> 0,16,64,255");
+    CHECK(g5 && g5->px[0] == 0 && g5->px[1] == 128 && g5->px[2] == 181 && g5->px[3] == 255,
+          "gamma = 0.5 : 0,64,128,255 -> 0,128,181,255");
+    img_free(a); img_free(id); img_free(e); img_free(g2); img_free(g5);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m02\n");
     selftest_io();
     selftest_invert();
+    selftest_gamma();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

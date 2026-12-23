@@ -107,4 +107,8 @@ typedef struct {
 Image *m02_invert(const Image *in);
 extern const Algo ALGO_INVERT;
 
+/* algo_gamma.c */
+Image *m02_gamma(const Image *in, double gamma);
+extern const Algo ALGO_GAMMA;
+
 #endif

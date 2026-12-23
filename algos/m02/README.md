@@ -11,7 +11,7 @@
 | `contrast_linear` | O | Étirement linéaire `[min,max]` → `[0,255]` | ❌ |
 | `contrast_saturate` | O | Étirement linéaire avec saturation `[smin,smax]` | ❌ |
 | `contrast_piecewise` | O | Transformation linéaire par morceaux (2 points) | ❌ |
-| `gamma` | O | Correction gamma `255·(v/255)^γ` | ❌ |
+| `gamma` | O | Correction gamma `255·(v/255)^γ`, γ ∈ [0.1, 5] | ✅ |
 | `invert` | O | Négatif `255 − v` (gris ou couleur, par canal) | ✅ |
 | `equalize_global` | O | Égalisation d'histogramme globale | ❌ |
 | `equalize_local` | O | Égalisation d'histogramme dans une fenêtre `w×w` | ❌ |
@@ -49,6 +49,7 @@ Images de test : `tests/images/gray.pgm` (256×256) et `tests/images/color.ppm`
 ```bash
 bin/traitimg-m02 invert --in tests/images/gray.pgm  --out /tmp/out   # -> result.pgm
 bin/traitimg-m02 invert --in tests/images/color.ppm --out /tmp/out   # -> result.ppm
+bin/traitimg-m02 gamma  --in tests/images/gray.pgm  --out /tmp/out --param gamma=0.45
 ```
 
 ## 📝 Notes d'implémentation
@@ -79,3 +80,4 @@ bin/traitimg-m02 invert --in tests/images/color.ppm --out /tmp/out   # -> result
 |---|---|
 | 2026-12-23 | Initialisation du lot (C, imgio, build.sh) |
 | 2026-12-23 | Ossature commune (CLI, paramètres, selftest) + `invert` |
+| 2026-12-23 | `gamma` |
