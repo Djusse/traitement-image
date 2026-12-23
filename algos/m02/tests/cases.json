@@ -94,5 +94,54 @@
       "result.pgm": "tests/expected/contrast_linear_gray.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "contrast_saturate — défauts (50, 200)",
+    "algo": "contrast_saturate",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/contrast_saturate_gray_50_200.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_saturate — forte saturation (90, 160)",
+    "algo": "contrast_saturate",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "smin": 90,
+      "smax": 160
+    },
+    "expected": {
+      "result.pgm": "tests/expected/contrast_saturate_gray_90_160.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_saturate — couleur (60, 220)",
+    "algo": "contrast_saturate",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "smin": 60,
+      "smax": 220
+    },
+    "expected": {
+      "result.ppm": "tests/expected/contrast_saturate_color_60_220.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_saturate — (0, 255) = identité",
+    "algo": "contrast_saturate",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "smin": 0,
+      "smax": 255
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
   }
 ]

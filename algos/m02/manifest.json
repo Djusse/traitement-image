@@ -46,6 +46,24 @@
       ],
       "params": [],
       "notes": "Sur une image couleur (PPM), chaque canal est étiré avec ses propres min et max, et la sortie s'appelle result.ppm. Une image uniforme (min = max) est recopiée telle quelle."
+    },
+    {
+      "id": "contrast_saturate",
+      "label": "Contraste : linéaire avec saturation",
+      "chapter": 2,
+      "summary": "Étire l'intervalle [Smin, Smax] sur [0, 255] : les niveaux inférieurs à Smin deviennent noirs, ceux supérieurs à Smax deviennent blancs. Contraste plus fort que la transformation linéaire simple, au prix des extrêmes.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image étirée avec saturation" }
+      ],
+      "params": [
+        { "name": "smin", "label": "Seuil bas Smin (→ 0)", "type": "int",
+          "default": 50, "min": 0, "max": 255, "step": 1 },
+        { "name": "smax", "label": "Seuil haut Smax (→ 255)", "type": "int",
+          "default": 200, "min": 0, "max": 255, "step": 1 }
+      ],
+      "notes": "Smin doit être strictement inférieur à Smax (sinon erreur). Sur une image couleur (PPM), la même transformation s'applique à chaque canal et la sortie s'appelle result.ppm."
     }
   ]
 }

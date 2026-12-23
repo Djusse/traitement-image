@@ -115,4 +115,8 @@ extern const Algo ALGO_GAMMA;
 Image *m02_contrast_linear(const Image *in);
 extern const Algo ALGO_CONTRAST_LINEAR;
 
+/* algo_contrast_saturate.c — suppose smin < smax */
+Image *m02_contrast_saturate(const Image *in, int smin, int smax);
+extern const Algo ALGO_CONTRAST_SATURATE;
+
 #endif

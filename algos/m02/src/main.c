@@ -30,6 +30,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_INVERT,
     &ALGO_GAMMA,
     &ALGO_CONTRAST_LINEAR,
+    &ALGO_CONTRAST_SATURATE,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -217,6 +218,23 @@ static void selftest_contrast_linear(void) {
     img_free(a); img_free(b); img_free(u); img_free(uo); img_free(c); img_free(co);
 }
 
+static void selftest_contrast_saturate(void) {
+    /* smin = 50, smax = 200 : 255·(v − 50)/150, saturé à 0 et 255. */
+    unsigned char in[7]   = { 0, 49, 50, 100, 125, 200, 255 };
+    unsigned char want[7] = { 0,  0,  0,  85, 128, 255, 255 }; /* 85, 127.5 -> 128 */
+    Image *a = img_new(7, 1, 1);
+    if (a) memcpy(a->px, in, 7);
+    Image *b = a ? m02_contrast_saturate(a, 50, 200) : NULL;
+    CHECK(b && memcmp(b->px, want, 7) == 0,
+          "contrast_saturate : 0,49,50,100,125,200,255 -> 0,0,0,85,128,255,255");
+
+    /* smin = 0, smax = 255 : identité. */
+    Image *c = make_pattern(16, 16, 3);
+    Image *d = c ? m02_contrast_saturate(c, 0, 255) : NULL;
+    CHECK(same_image(c, d), "contrast_saturate : [0,255] est l'identité");
+    img_free(a); img_free(b); img_free(c); img_free(d);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m02\n");
@@ -224,6 +242,7 @@ static int run_selftest(void) {
     selftest_invert();
     selftest_gamma();
     selftest_contrast_linear();
+    selftest_contrast_saturate();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

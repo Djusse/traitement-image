@@ -9,7 +9,7 @@
 | ID | Priorité | Description | Statut |
 |---|---|---|---|
 | `contrast_linear` | O | Étirement linéaire `[min,max]` → `[0,255]` (par canal en couleur) | ✅ |
-| `contrast_saturate` | O | Étirement linéaire avec saturation `[smin,smax]` | ❌ |
+| `contrast_saturate` | O | Étirement linéaire avec saturation `[smin,smax]`, smin < smax | ✅ |
 | `contrast_piecewise` | O | Transformation linéaire par morceaux (2 points) | ❌ |
 | `gamma` | O | Correction gamma `255·(v/255)^γ`, γ ∈ [0.1, 5] | ✅ |
 | `invert` | O | Négatif `255 − v` (gris ou couleur, par canal) | ✅ |
@@ -51,6 +51,7 @@ bin/traitimg-m02 invert --in tests/images/gray.pgm  --out /tmp/out   # -> result
 bin/traitimg-m02 invert --in tests/images/color.ppm --out /tmp/out   # -> result.ppm
 bin/traitimg-m02 gamma  --in tests/images/gray.pgm  --out /tmp/out --param gamma=0.45
 bin/traitimg-m02 contrast_linear --in tests/images/gray.pgm --out /tmp/out
+bin/traitimg-m02 contrast_saturate --in tests/images/gray.pgm --out /tmp/out --param smin=90 --param smax=160
 ```
 
 ## 📝 Notes d'implémentation
@@ -76,6 +77,8 @@ bin/traitimg-m02 contrast_linear --in tests/images/gray.pgm --out /tmp/out
   13, 32 ou 35 est mal lue. Signalé à M01.
 - `contrast_linear` : une image uniforme (min = max) est recopiée telle quelle
   (pas de dynamique à étirer, division par zéro évitée).
+- `contrast_saturate` : `smin >= smax` est refusé (code 2). Des bornes hors de
+  `[min(I), max(I)]` sont acceptées (image simplement moins contrastée).
 
 ## 📅 Journal de développement
 
@@ -85,3 +88,4 @@ bin/traitimg-m02 contrast_linear --in tests/images/gray.pgm --out /tmp/out
 | 2026-12-23 | Ossature commune (CLI, paramètres, selftest) + `invert` |
 | 2026-12-23 | `gamma` |
 | 2026-12-23 | `contrast_linear` |
+| 2026-12-23 | `contrast_saturate` |
