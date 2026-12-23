@@ -32,6 +32,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_CONTRAST_LINEAR,
     &ALGO_CONTRAST_SATURATE,
     &ALGO_CONTRAST_PIECEWISE,
+    &ALGO_EQUALIZE_GLOBAL,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -260,6 +261,32 @@ static void selftest_contrast_piecewise(void) {
     img_free(a); img_free(b); img_free(c); img_free(d); img_free(e);
 }
 
+static void selftest_equalize_global(void) {
+    /* 4 pixels : 10, 10, 20, 30 -> C(10) = 2/4, C(20) = 3/4, C(30) = 1
+     * -> 127.5 -> 128, 191.25 -> 191, 255. */
+    Image *a = img_new(4, 1, 1);
+    if (a) { a->px[0] = 10; a->px[1] = 10; a->px[2] = 20; a->px[3] = 30; }
+    Image *b = a ? m02_equalize_global(a) : NULL;
+    CHECK(b && b->px[0] == 128 && b->px[1] == 128 && b->px[2] == 191 && b->px[3] == 255,
+          "equalize_global : 10,10,20,30 -> 128,128,191,255");
+
+    /* Même image, contraste différent (10->50, 20->90, 30->200, ordre
+     * conservé) : le cours dit que le résultat doit être identique. */
+    Image *c = img_new(4, 1, 1);
+    if (c) { c->px[0] = 50; c->px[1] = 50; c->px[2] = 90; c->px[3] = 200; }
+    Image *d = c ? m02_equalize_global(c) : NULL;
+    CHECK(same_image(b, d), "equalize_global : indépendant du contraste de départ");
+
+    /* Image uniforme : C = 1 partout -> blanc. */
+    Image *u = img_new(3, 3, 1);
+    if (u) memset(u->px, 90, 9);
+    Image *uo = u ? m02_equalize_global(u) : NULL;
+    int white = uo != NULL;
+    for (int i = 0; white && i < 9; i++) white = (uo->px[i] == 255);
+    CHECK(white, "equalize_global : image uniforme -> 255");
+    img_free(a); img_free(b); img_free(c); img_free(d); img_free(u); img_free(uo);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m02\n");
@@ -269,6 +296,7 @@ static int run_selftest(void) {
     selftest_contrast_linear();
     selftest_contrast_saturate();
     selftest_contrast_piecewise();
+    selftest_equalize_global();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

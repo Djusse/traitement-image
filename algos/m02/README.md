@@ -13,7 +13,7 @@
 | `contrast_piecewise` | O | Linéaire par morceaux : (0,0)-(p1x,p1y)-(p2x,p2y)-(255,255), p1x < p2x | ✅ |
 | `gamma` | O | Correction gamma `255·(v/255)^γ`, γ ∈ [0.1, 5] | ✅ |
 | `invert` | O | Négatif `255 − v` (gris ou couleur, par canal) | ✅ |
-| `equalize_global` | O | Égalisation d'histogramme globale | ❌ |
+| `equalize_global` | O | Égalisation d'histogramme globale (4 étapes du cours), gris uniquement | ✅ |
 | `equalize_local` | O | Égalisation d'histogramme dans une fenêtre `w×w` | ❌ |
 | `hist_match` | O | Spécification d'histogramme sur une image de référence | ❌ |
 | `lut_demo` | B | Application d'une LUT fournie en CSV | ❌ |
@@ -54,6 +54,7 @@ bin/traitimg-m02 contrast_linear --in tests/images/gray.pgm --out /tmp/out
 bin/traitimg-m02 contrast_saturate --in tests/images/gray.pgm --out /tmp/out --param smin=90 --param smax=160
 bin/traitimg-m02 contrast_piecewise --in tests/images/gray.pgm --out /tmp/out \
     --param p1x=100 --param p1y=20 --param p2x=150 --param p2y=235
+bin/traitimg-m02 equalize_global --in tests/images/gray.pgm --out /tmp/out
 ```
 
 ## 📝 Notes d'implémentation
@@ -84,6 +85,9 @@ bin/traitimg-m02 contrast_piecewise --in tests/images/gray.pgm --out /tmp/out \
 - `contrast_piecewise` : `p1x >= p2x` est refusé (code 2). Avec `p1x = 0`
   (ou `p2x = 255`), le segment vertical est ignoré : 0 devient `p1y` (ou 255
   devient `p2y`).
+- `equalize_global` : gris uniquement (couleur refusée, code 4). Formule du
+  cours `C(f)·255` : le niveau le plus sombre ne devient pas forcément 0, et
+  une image uniforme devient blanche.
 
 ## 📅 Journal de développement
 
@@ -95,3 +99,4 @@ bin/traitimg-m02 contrast_piecewise --in tests/images/gray.pgm --out /tmp/out \
 | 2026-12-23 | `contrast_linear` |
 | 2026-12-23 | `contrast_saturate` |
 | 2026-12-23 | `contrast_piecewise` |
+| 2026-12-23 | `equalize_global` |

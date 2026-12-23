@@ -193,5 +193,25 @@
       "result.pgm": "tests/images/gray.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "equalize_global — image grise",
+    "algo": "equalize_global",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/equalize_global_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "equalize_global — même image après contrast_linear : même résultat",
+    "algo": "equalize_global",
+    "input": "tests/expected/contrast_linear_gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/equalize_global_gray.pgm"
+    },
+    "tolerance": 0
   }
 ]

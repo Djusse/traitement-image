@@ -86,6 +86,19 @@
           "default": 224, "min": 0, "max": 255, "step": 1 }
       ],
       "notes": "p1x doit être strictement inférieur à p2x (sinon erreur). Avec p1x = 0 (ou p2x = 255), le niveau 0 devient p1y (ou 255 devient p2y). Sur une image couleur (PPM), la même courbe s'applique à chaque canal et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "equalize_global",
+      "label": "Égalisation d'histogramme (globale)",
+      "chapter": 2,
+      "summary": "Aplanit l'histogramme en 4 étapes (histogramme, normalisation, cumul, transformation f' = C(f)·255) pour répartir les niveaux sur toute la plage. Améliore le contraste là où l'étirement linéaire est inefficace.",
+      "status": "obligatoire",
+      "input": "gray",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image égalisée" }
+      ],
+      "params": [],
+      "notes": "Image en niveaux de gris uniquement : convertir d'abord une image couleur (M01, gray_from_rgb). Une image uniforme devient blanche."
     }
   ]
 }

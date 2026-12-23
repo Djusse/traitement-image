@@ -123,4 +123,8 @@ extern const Algo ALGO_CONTRAST_SATURATE;
 Image *m02_contrast_piecewise(const Image *in, int p1x, int p1y, int p2x, int p2y);
 extern const Algo ALGO_CONTRAST_PIECEWISE;
 
+/* algo_equalize_global.c — gris uniquement (NULL si in->c != 1) */
+Image *m02_equalize_global(const Image *in);
+extern const Algo ALGO_EQUALIZE_GLOBAL;
+
 #endif
