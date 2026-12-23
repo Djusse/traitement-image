@@ -143,5 +143,55 @@
       "result.pgm": "tests/images/gray.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "contrast_piecewise — défauts (64,32)-(192,224)",
+    "algo": "contrast_piecewise",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/contrast_piecewise_gray_default.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_piecewise — courbe en S (100,20)-(150,235)",
+    "algo": "contrast_piecewise",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "p1x": 100,
+      "p1y": 20,
+      "p2x": 150,
+      "p2y": 235
+    },
+    "expected": {
+      "result.pgm": "tests/expected/contrast_piecewise_gray_s_curve.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_piecewise — couleur (défauts)",
+    "algo": "contrast_piecewise",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/contrast_piecewise_color_default.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_piecewise — points sur la diagonale = identité",
+    "algo": "contrast_piecewise",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "p1x": 64,
+      "p1y": 64,
+      "p2x": 192,
+      "p2y": 192
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
   }
 ]

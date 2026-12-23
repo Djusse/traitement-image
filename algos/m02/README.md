@@ -10,7 +10,7 @@
 |---|---|---|---|
 | `contrast_linear` | O | Étirement linéaire `[min,max]` → `[0,255]` (par canal en couleur) | ✅ |
 | `contrast_saturate` | O | Étirement linéaire avec saturation `[smin,smax]`, smin < smax | ✅ |
-| `contrast_piecewise` | O | Transformation linéaire par morceaux (2 points) | ❌ |
+| `contrast_piecewise` | O | Linéaire par morceaux : (0,0)-(p1x,p1y)-(p2x,p2y)-(255,255), p1x < p2x | ✅ |
 | `gamma` | O | Correction gamma `255·(v/255)^γ`, γ ∈ [0.1, 5] | ✅ |
 | `invert` | O | Négatif `255 − v` (gris ou couleur, par canal) | ✅ |
 | `equalize_global` | O | Égalisation d'histogramme globale | ❌ |
@@ -52,6 +52,8 @@ bin/traitimg-m02 invert --in tests/images/color.ppm --out /tmp/out   # -> result
 bin/traitimg-m02 gamma  --in tests/images/gray.pgm  --out /tmp/out --param gamma=0.45
 bin/traitimg-m02 contrast_linear --in tests/images/gray.pgm --out /tmp/out
 bin/traitimg-m02 contrast_saturate --in tests/images/gray.pgm --out /tmp/out --param smin=90 --param smax=160
+bin/traitimg-m02 contrast_piecewise --in tests/images/gray.pgm --out /tmp/out \
+    --param p1x=100 --param p1y=20 --param p2x=150 --param p2y=235
 ```
 
 ## 📝 Notes d'implémentation
@@ -79,6 +81,9 @@ bin/traitimg-m02 contrast_saturate --in tests/images/gray.pgm --out /tmp/out --p
   (pas de dynamique à étirer, division par zéro évitée).
 - `contrast_saturate` : `smin >= smax` est refusé (code 2). Des bornes hors de
   `[min(I), max(I)]` sont acceptées (image simplement moins contrastée).
+- `contrast_piecewise` : `p1x >= p2x` est refusé (code 2). Avec `p1x = 0`
+  (ou `p2x = 255`), le segment vertical est ignoré : 0 devient `p1y` (ou 255
+  devient `p2y`).
 
 ## 📅 Journal de développement
 
@@ -89,3 +94,4 @@ bin/traitimg-m02 contrast_saturate --in tests/images/gray.pgm --out /tmp/out --p
 | 2026-12-23 | `gamma` |
 | 2026-12-23 | `contrast_linear` |
 | 2026-12-23 | `contrast_saturate` |
+| 2026-12-23 | `contrast_piecewise` |

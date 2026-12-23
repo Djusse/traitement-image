@@ -64,6 +64,28 @@
           "default": 200, "min": 0, "max": 255, "step": 1 }
       ],
       "notes": "Smin doit être strictement inférieur à Smax (sinon erreur). Sur une image couleur (PPM), la même transformation s'applique à chaque canal et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "contrast_piecewise",
+      "label": "Contraste : linéaire par morceaux",
+      "chapter": 2,
+      "summary": "Applique la courbe en trois segments qui relie (0,0), (p1x,p1y), (p2x,p2y) et (255,255). Avec les valeurs par défaut, les tons moyens sont étirés et les extrêmes compressés.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image transformée" }
+      ],
+      "params": [
+        { "name": "p1x", "label": "Point 1 : entrée (p1x)", "type": "int",
+          "default": 64, "min": 0, "max": 255, "step": 1 },
+        { "name": "p1y", "label": "Point 1 : sortie (p1y)", "type": "int",
+          "default": 32, "min": 0, "max": 255, "step": 1 },
+        { "name": "p2x", "label": "Point 2 : entrée (p2x)", "type": "int",
+          "default": 192, "min": 0, "max": 255, "step": 1 },
+        { "name": "p2y", "label": "Point 2 : sortie (p2y)", "type": "int",
+          "default": 224, "min": 0, "max": 255, "step": 1 }
+      ],
+      "notes": "p1x doit être strictement inférieur à p2x (sinon erreur). Avec p1x = 0 (ou p2x = 255), le niveau 0 devient p1y (ou 255 devient p2y). Sur une image couleur (PPM), la même courbe s'applique à chaque canal et la sortie s'appelle result.ppm."
     }
   ]
 }

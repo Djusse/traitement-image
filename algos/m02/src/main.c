@@ -31,6 +31,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_GAMMA,
     &ALGO_CONTRAST_LINEAR,
     &ALGO_CONTRAST_SATURATE,
+    &ALGO_CONTRAST_PIECEWISE,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -235,6 +236,30 @@ static void selftest_contrast_saturate(void) {
     img_free(a); img_free(b); img_free(c); img_free(d);
 }
 
+static void selftest_contrast_piecewise(void) {
+    /* Défauts (0,0)-(64,32)-(192,224)-(255,255), calculés à la main :
+     * 32 -> 16 ; 64 -> 32 ; 128 -> 32 + 192·64/128 = 128 ; 192 -> 224 ;
+     * 224 -> 224 + 31·32/63 = 239.75 -> 240 ; 255 -> 255. */
+    unsigned char in[7]   = { 0, 32, 64, 128, 192, 224, 255 };
+    unsigned char want[7] = { 0, 16, 32, 128, 224, 240, 255 };
+    Image *a = img_new(7, 1, 1);
+    if (a) memcpy(a->px, in, 7);
+    Image *b = a ? m02_contrast_piecewise(a, 64, 32, 192, 224) : NULL;
+    CHECK(b && memcmp(b->px, want, 7) == 0,
+          "contrast_piecewise : défauts, 7 niveaux calculés à la main");
+
+    /* Points sur la diagonale : identité. */
+    Image *c = make_pattern(16, 16, 3);
+    Image *d = c ? m02_contrast_piecewise(c, 64, 64, 192, 192) : NULL;
+    CHECK(same_image(c, d), "contrast_piecewise : points sur la diagonale = identité");
+
+    /* p1x = 0 : segment vertical ignoré, le niveau 0 devient p1y. */
+    Image *e = a ? m02_contrast_piecewise(a, 0, 100, 255, 200) : NULL;
+    CHECK(e && e->px[0] == 100 && e->px[6] == 200,
+          "contrast_piecewise : p1x = 0 et p2x = 255 (segments verticaux)");
+    img_free(a); img_free(b); img_free(c); img_free(d); img_free(e);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m02\n");
@@ -243,6 +268,7 @@ static int run_selftest(void) {
     selftest_gamma();
     selftest_contrast_linear();
     selftest_contrast_saturate();
+    selftest_contrast_piecewise();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

@@ -119,4 +119,8 @@ extern const Algo ALGO_CONTRAST_LINEAR;
 Image *m02_contrast_saturate(const Image *in, int smin, int smax);
 extern const Algo ALGO_CONTRAST_SATURATE;
 
+/* algo_contrast_piecewise.c — suppose p1x < p2x */
+Image *m02_contrast_piecewise(const Image *in, int p1x, int p1y, int p2x, int p2y);
+extern const Algo ALGO_CONTRAST_PIECEWISE;
+
 #endif
