@@ -143,4 +143,9 @@ extern const Algo ALGO_EQUALIZE_LOCAL;
 Image *m02_hist_match(const Image *in, const Image *ref);
 extern const Algo ALGO_HIST_MATCH;
 
+/* algo_lut_demo.c (bonus) — m02_parse_lut renvoie RC_OK ou RC_ARGS + msg */
+int    m02_parse_lut(const char *text, unsigned char lut[256], char *msg, size_t msglen);
+Image *m02_lut_apply(const Image *in, const unsigned char lut[256]);
+extern const Algo ALGO_LUT_DEMO;
+
 #endif

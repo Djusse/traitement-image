@@ -16,7 +16,7 @@
 | `equalize_global` | O | Égalisation d'histogramme globale (4 étapes du cours), gris uniquement | ✅ |
 | `equalize_local` | O | Égalisation d'histogramme dans une fenêtre `w×w` (impaire, 3–31), gris uniquement | ✅ |
 | `hist_match` | O | Spécification d'histogramme sur une image de référence (+ `histogram.json`) | ✅ |
-| `lut_demo` | B | Application d'une LUT fournie en CSV | ❌ |
+| `lut_demo` | B | Application d'une LUT de 256 valeurs fournie en CSV (défaut : identité) | ✅ |
 | `stretch_auto` | B | Étirement entre deux percentiles | ❌ |
 
 **Légende** : O = Obligatoire, B = Bonus, ✅ = Terminé et testé, 🚧 = En cours, ❌ = Pas commencé
@@ -58,6 +58,9 @@ bin/traitimg-m02 equalize_global --in tests/images/gray.pgm --out /tmp/out
 bin/traitimg-m02 equalize_local --in tests/images/gray.pgm --out /tmp/out --param window=15
 bin/traitimg-m02 hist_match --in tests/images/gray.pgm --out /tmp/out \
     --param ref="$PWD/tests/expected/equalize_global_gray.pgm"   # -> result.pgm + histogram.json
+# lut_demo : table de 256 valeurs (ici un négatif, générée avec seq)
+bin/traitimg-m02 lut_demo --in tests/images/gray.pgm --out /tmp/out \
+    --param table="$(seq -s, 255 -1 0)"
 ```
 
 ## 📝 Notes d'implémentation
@@ -97,6 +100,8 @@ bin/traitimg-m02 hist_match --in tests/images/gray.pgm --out /tmp/out \
   bords en `replicate`. Histogramme glissant : 0,04 s sur 512×512 avec w = 31.
 - `hist_match` : les deux images doivent avoir le même nombre de canaux (sinon
   code 3) ; leurs tailles peuvent différer. Référence illisible : code 3.
+- `lut_demo` : exactement 256 entiers 0–255 séparés par des virgules (espaces
+  tolérés). Toute autre table est refusée (code 2), jamais complétée.
 
 ## 📅 Journal de développement
 
@@ -111,3 +116,4 @@ bin/traitimg-m02 hist_match --in tests/images/gray.pgm --out /tmp/out \
 | 2026-12-23 | `equalize_global` |
 | 2026-12-23 | `equalize_local` |
 | 2026-12-23 | `hist_match` — 8/8 algorithmes obligatoires terminés |
+| 2026-12-23 | `lut_demo` (bonus) |

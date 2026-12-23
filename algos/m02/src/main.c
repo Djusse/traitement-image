@@ -35,6 +35,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_EQUALIZE_GLOBAL,
     &ALGO_EQUALIZE_LOCAL,
     &ALGO_HIST_MATCH,
+    &ALGO_LUT_DEMO,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -348,6 +349,37 @@ static void selftest_hist_match(void) {
     img_free(go); img_free(co); img_free(bad);
 }
 
+static void selftest_lut_demo(void) {
+    char text[2048], msg[256];
+    unsigned char lut[256];
+    size_t pos;
+
+    /* Table 255,254,…,0 : doit redonner exactement invert. */
+    pos = 0;
+    for (int v = 0; v < 256; v++)
+        pos += (size_t)snprintf(text + pos, sizeof text - pos, v ? ", %d" : "%d", 255 - v);
+    Image *a = make_pattern(16, 9, 3);
+    int parsed = m02_parse_lut(text, lut, msg, sizeof msg) == RC_OK;
+    Image *b = (a && parsed) ? m02_lut_apply(a, lut) : NULL;
+    Image *c = a ? m02_invert(a) : NULL;
+    CHECK(parsed && same_image(b, c), "lut_demo : table 255..0 (avec espaces) = invert");
+
+    /* Tables invalides : toutes refusées avec RC_ARGS. */
+    const char *bad[] = { "", "1,2,3", "0,1,2,x", "256", "-1" };
+    int all_rejected = 1;
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++)
+        if (m02_parse_lut(bad[i], lut, msg, sizeof msg) != RC_ARGS) all_rejected = 0;
+    /* 257 valeurs, et 256 valeurs suivies d'une virgule de trop */
+    pos = 0;
+    for (int v = 0; v < 257; v++) pos += (size_t)snprintf(text + pos, sizeof text - pos, v ? ",0" : "0");
+    if (m02_parse_lut(text, lut, msg, sizeof msg) != RC_ARGS) all_rejected = 0;
+    text[pos - 2] = '\0';                 /* 256 valeurs… */
+    strcat(text, ",");                    /* …puis une virgule finale */
+    if (m02_parse_lut(text, lut, msg, sizeof msg) != RC_ARGS) all_rejected = 0;
+    CHECK(all_rejected, "lut_demo : tables invalides refusées (vide, trop courte/longue, hors bornes, texte)");
+    img_free(a); img_free(b); img_free(c);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m02\n");
@@ -360,6 +392,7 @@ static int run_selftest(void) {
     selftest_equalize_global();
     selftest_equalize_local();
     selftest_hist_match();
+    selftest_lut_demo();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }
