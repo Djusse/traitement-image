@@ -78,6 +78,26 @@
           "default": 1.0, "min": 0.1, "max": 10, "step": 0.1 }
       ],
       "notes": "Résultat identique à gaussian à ±1 niveau près (seul l'ordre des calculs flottants change). Le résultat intermédiaire reste en double : un seul arrondi, à la fin. Bords répliqués. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "sharpen",
+      "label": "Accentuation (masque flou)",
+      "chapter": 3,
+      "summary": "Renforce les contours et les détails : out = in + amount·(in − flou gaussien). La différence in − flou ne contient que les détails (hautes fréquences) ; on les rajoute à l'image. Les zones uniformes ne changent pas.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image accentuée" }
+      ],
+      "params": [
+        { "name": "amount", "label": "Intensité de l'accentuation", "type": "float",
+          "default": 1.0, "min": 0, "max": 5, "step": 0.1 },
+        { "name": "ksize", "label": "Taille du noyau gaussien (impaire)", "type": "int",
+          "default": 5, "min": 3, "max": 15, "step": 2 },
+        { "name": "sigma", "label": "Écart-type σ du flou", "type": "float",
+          "default": 1.0, "min": 0.1, "max": 10, "step": 0.1 }
+      ],
+      "notes": "amount = 0 rend l'image d'origine. Un grand amount crée des halos autour des contours et amplifie le bruit. Un grand σ accentue des détails plus larges. Calcul entièrement en double, un seul arrondi final (valeurs ramenées à 0..255). Bords répliqués. Sur une image couleur (PPM), chaque canal est traité et la sortie s'appelle result.ppm."
     }
   ]
 }

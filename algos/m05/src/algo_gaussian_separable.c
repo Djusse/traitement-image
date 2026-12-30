@@ -27,20 +27,26 @@ void gaussian_kernel_1d(double *g, int ksize, double sigma) {
     for (int u = 0; u < ksize; u++) g[u] /= sum;
 }
 
-Image *gaussian_separable_image(const Image *in, int ksize, double sigma) {
+/* Flou gaussien d'un plan en double, sans aucun arrondi : réutilisé par
+ * sharpen, qui a besoin du flou exact avant de le soustraire. */
+Plane *gaussian_separable_plane(const Plane *in, int ksize, double sigma) {
     double g[15];
     gaussian_kernel_1d(g, ksize, sigma);
+    Plane *h = conv2d(in, g, ksize, 1, BORDER_REPLICATE);        /* lignes   */
+    Plane *v = h ? conv2d(h, g, 1, ksize, BORDER_REPLICATE) : NULL;   /* colonnes */
+    plane_free(h);
+    return v;
+}
 
+Image *gaussian_separable_image(const Image *in, int ksize, double sigma) {
     Image *out = img_new(in->w, in->h, in->c);
     if (!out) return NULL;
     for (int ch = 0; ch < in->c; ch++) {
         Plane *p = plane_from_image(in, ch);
-        Plane *h = p ? conv2d(p, g, ksize, 1, BORDER_REPLICATE) : NULL;   /* lignes   */
-        Plane *v = h ? conv2d(h, g, 1, ksize, BORDER_REPLICATE) : NULL;   /* colonnes */
+        Plane *v = p ? gaussian_separable_plane(p, ksize, sigma) : NULL;
         plane_free(p);
-        plane_free(h);
         if (!v) { img_free(out); return NULL; }
-        plane_to_image(v, out, ch);
+        plane_to_image(v, out, ch);   /* seul arrondi, à la fin */
         plane_free(v);
     }
     return out;

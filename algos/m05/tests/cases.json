@@ -203,5 +203,51 @@
       "result.ppm": "tests/expected/gaussian_color_5_1.ppm"
     },
     "tolerance": 1
+  },
+  {
+    "name": "sharpen — défaut (amount 1, 5×5, σ=1)",
+    "algo": "sharpen",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/sharpen_gray_1.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sharpen — amount 2.5, 7×7, σ=1.5",
+    "algo": "sharpen",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "amount": 2.5,
+      "ksize": 7,
+      "sigma": 1.5
+    },
+    "expected": {
+      "result.pgm": "tests/expected/sharpen_gray_2.5_7_1.5.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sharpen — amount 0 = image d'origine",
+    "algo": "sharpen",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "amount": 0
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sharpen — image couleur, défaut",
+    "algo": "sharpen",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/sharpen_color_1.ppm"
+    },
+    "tolerance": 0
   }
 ]

@@ -12,7 +12,7 @@
 | `mean` | O | Filtre moyenneur `k×k` | ✅ |
 | `gaussian` | O | Filtre gaussien 2D calculé depuis `sigma` | ✅ |
 | `gaussian_separable` | O | Filtre gaussien en deux passes 1D | ✅ |
-| `sharpen` | O | Accentuation par masque flou | ❌ |
+| `sharpen` | O | Accentuation par masque flou | ✅ |
 | `emboss` | B | Relief, décalage +128 | ❌ |
 
 **Légende** : O = Obligatoire, B = Bonus, ✅ = Terminé et testé, 🚧 = En cours, ❌ = Pas commencé
@@ -57,6 +57,8 @@ bin/traitimg-m05 gaussian --in tests/images/gray.pgm --out /tmp/out \
 # Même filtre en deux passes 1D (≈ 4× plus rapide en 15×15)
 bin/traitimg-m05 gaussian_separable --in tests/images/gray.pgm --out /tmp/out \
     --param ksize=15 --param sigma=3.0
+# Accentuation forte
+bin/traitimg-m05 sharpen --in tests/images/gray.pgm --out /tmp/out --param amount=2.5
 ```
 
 ## 📝 Notes d'implémentation
@@ -103,6 +105,10 @@ bin/traitimg-m05 gaussian_separable --in tests/images/gray.pgm --out /tmp/out \
 - `gaussian_separable` : mêmes bornes que `gaussian`. Les cas de test le
   comparent aux images attendues de `gaussian` avec `tolerance: 1` (exigence
   du cahier) ; sur les images de test, l'écart mesuré est en fait de 0.
+- `sharpen` : `amount` entre 0 et 5, mêmes bornes que `gaussian` pour
+  `ksize` et `sigma`. Le flou utilisé est le gaussien séparable, gardé en
+  double (`gaussian_separable_plane`). Les dépassements au-delà de 0..255
+  (halos des contours) sont écrêtés.
 
 ## 📅 Journal de développement
 
@@ -112,3 +118,4 @@ bin/traitimg-m05 gaussian_separable --in tests/images/gray.pgm --out /tmp/out \
 | 2026-12-30 | `mean` : filtre moyenneur k×k (noyau 1/k², bords répliqués) |
 | 2026-12-30 | `gaussian` : filtre gaussien 2D (noyau calculé depuis σ, normalisé à 1) |
 | 2026-12-30 | `gaussian_separable` : gaussien en deux passes 1D (1×k puis k×1, intermédiaire en double) |
+| 2026-12-30 | `sharpen` : accentuation par masque flou, tout en double (+ `gaussian_separable_plane`) |

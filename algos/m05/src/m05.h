@@ -169,7 +169,12 @@ extern const Algo ALGO_GAUSSIAN;
 
 /* algo_gaussian_separable.c */
 void   gaussian_kernel_1d(double *g, int ksize, double sigma);   /* normalisé, somme 1 */
+Plane *gaussian_separable_plane(const Plane *in, int ksize, double sigma);  /* sans arrondi */
 Image *gaussian_separable_image(const Image *in, int ksize, double sigma);
 extern const Algo ALGO_GAUSSIAN_SEPARABLE;
+
+/* algo_sharpen.c */
+Image *sharpen_image(const Image *in, double amount, int ksize, double sigma);
+extern const Algo ALGO_SHARPEN;
 
 #endif

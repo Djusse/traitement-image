@@ -32,6 +32,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_MEAN,
     &ALGO_GAUSSIAN,
     &ALGO_GAUSSIAN_SEPARABLE,
+    &ALGO_SHARPEN,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -330,6 +331,49 @@ static void selftest_gaussian_separable(void) {
     CHECK(ok, "gaussian_separable : identique à gaussian à ±1 (gris et couleur)");
 }
 
+static void selftest_sharpen(void) {
+    /* amount = 0 -> image inchangée. */
+    Image *a = make_pattern(19, 13, 3);
+    Image *z = a ? sharpen_image(a, 0.0, 5, 1.0) : NULL;
+    CHECK(same_image(a, z), "sharpen : amount 0 -> image inchangée");
+    img_free(z);
+
+    /* Zone uniforme -> inchangée (in = gauss(in), il n'y a pas de détail). */
+    unsigned char flat[35];
+    memset(flat, 99, sizeof flat);
+    Image *c = make_gray(7, 5, flat);
+    Image *co = c ? sharpen_image(c, 3.0, 5, 1.0) : NULL;
+    CHECK(same_image(c, co), "sharpen : zone uniforme inchangée");
+    img_free(co); img_free(c);
+
+    /* Marche 50 | 150 : juste avant le contour, le flou est plus clair que
+     * le pixel (il « voit » le 150), donc in − flou < 0 et le pixel fonce ;
+     * juste après, c'est l'inverse. C'est le dépassement (« overshoot ») qui
+     * donne l'impression de netteté. Loin du contour, rien ne change. */
+    unsigned char step[12] = { 50,50,50,50,50,50, 150,150,150,150,150,150 };
+    Image *s = make_gray(12, 1, step);
+    Image *so = s ? sharpen_image(s, 1.0, 5, 1.0) : NULL;
+    int ok = so && so->px[0] == 50 && so->px[11] == 150
+                && so->px[5] < 50 && so->px[6] > 150;
+    CHECK(ok, "sharpen : contour accentué (sombre plus sombre, clair plus clair)");
+    img_free(so); img_free(s);
+
+    /* Le flou n'est pas arrondi : résultat = calcul en double puis un seul
+     * arrondi. Comparaison avec la formule appliquée à la main. */
+    Plane *p = a ? plane_from_image(a, 1) : NULL;
+    Plane *b = p ? gaussian_separable_plane(p, 5, 1.0) : NULL;
+    Image *r = a ? sharpen_image(a, 2.5, 5, 1.0) : NULL;
+    ok = p && b && r;
+    for (int i = 0; ok && i < p->w * p->h; i++) {
+        double v = p->v[i] + 2.5 * (p->v[i] - b->v[i]);
+        if (v < 0) v = 0;
+        if (v > 255) v = 255;
+        if (r->px[(size_t)i * 3 + 1] != (int)(v + 0.5)) ok = 0;
+    }
+    CHECK(ok, "sharpen : calcul en double, un seul arrondi final");
+    plane_free(p); plane_free(b); img_free(r); img_free(a);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m05\n");
@@ -338,6 +382,7 @@ static int run_selftest(void) {
     selftest_mean();
     selftest_gaussian();
     selftest_gaussian_separable();
+    selftest_sharpen();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }
