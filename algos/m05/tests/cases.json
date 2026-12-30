@@ -1,0 +1,107 @@
+[
+  {
+    "name": "convolve — noyau par défaut (identité)",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — Sobel horizontal (somme nulle, négatifs -> 0)",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 3,
+      "kernel": "-1,0,1,-2,0,2,-1,0,1"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_sobel_x.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — moyenneur 3×3 normalisé, bord zero",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "zero"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_mean3_zero.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — moyenneur 3×3 normalisé, bord replicate",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "replicate"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_mean3_replicate.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — moyenneur 3×3 normalisé, bord mirror",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "mirror"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_mean3_mirror.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — moyenneur 3×3 normalisé, bord partial",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "partial"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_mean3_partial.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — gaussien 5×5 du cours (/98 via normalize)",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 5,
+      "kernel": "1,2,3,2,1,2,6,8,6,2,3,8,10,8,3,2,6,8,6,2,1,2,3,2,1",
+      "normalize": true
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_gauss5_cours.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — accentuation sur couleur (par canal)",
+    "algo": "convolve",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "kernel": "0,-1,0,-1,5,-1,0,-1,0"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/convolve_color_sharpen.ppm"
+    },
+    "tolerance": 0
+  }
+]

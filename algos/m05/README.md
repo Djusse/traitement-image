@@ -1,0 +1,93 @@
+# Lot M05 — Convolution et filtres linéaires
+
+**Responsable** : Joel Taba  
+**Langage** : C (C11, libc + libm uniquement)  
+**Statut** : En cours
+
+## 📋 Algorithmes
+
+| ID | Priorité | Description | Statut |
+|---|---|---|---|
+| `convolve` | O | Convolution générique, noyau `ksize×ksize` fourni, 4 modes de bord | ✅ |
+| `mean` | O | Filtre moyenneur `k×k` | ❌ |
+| `gaussian` | O | Filtre gaussien 2D calculé depuis `sigma` | ❌ |
+| `gaussian_separable` | O | Filtre gaussien en deux passes 1D | ❌ |
+| `sharpen` | O | Accentuation par masque flou | ❌ |
+| `emboss` | B | Relief, décalage +128 | ❌ |
+
+**Légende** : O = Obligatoire, B = Bonus, ✅ = Terminé et testé, 🚧 = En cours, ❌ = Pas commencé
+
+## 🏗️ Build
+
+```bash
+./build.sh
+# Génère bin/traitimg-m05
+```
+
+**Dépendances** : `gcc` uniquement. `build.sh` convertit `manifest.json` en
+`build/manifest_gen.h` (ignoré par Git) pour que `--list` affiche toujours
+exactement le manifeste.
+
+## ✅ Tests
+
+```bash
+bin/traitimg-m05 --list
+bin/traitimg-m05 selftest        # tests internes (résumé sur stderr)
+tests/run_tests.sh               # selftest + cas de tests/cases.json
+python3 ../../tools/validate.py m05   # validation complète du chef
+```
+
+Images de test : `tests/images/gray.pgm` (256×256) et `tests/images/color.ppm`
+(128×128), générées par `python3 tests/gen_images.py` (déterministe).
+
+## 🎯 Exemples d'utilisation
+
+```bash
+# Sobel horizontal
+bin/traitimg-m05 convolve --in tests/images/gray.pgm --out /tmp/out \
+    --param ksize=3 --param kernel=-1,0,1,-2,0,2,-1,0,1
+# Moyenneur 3×3 (normalisé), bords en mode partial
+bin/traitimg-m05 convolve --in tests/images/gray.pgm --out /tmp/out \
+    --param kernel=1,1,1,1,1,1,1,1,1 --param normalize=true --param border=partial
+```
+
+## 📝 Notes d'implémentation
+
+- **Un fichier par algorithme** : `src/algo_<id>.c` contient la fonction de
+  calcul et le descripteur `ALGO_<ID>` (id, type d'entrée, paramètres,
+  fonction d'exécution). Ajouter un algorithme : créer le fichier, le
+  déclarer dans `src/m05.h`, l'ajouter au tableau `ALGOS` de `src/main.c` et
+  au `manifest.json`.
+- **Moteur commun** `src/conv.c` : `conv2d` calcule une corrélation en
+  `double` sur un plan (un canal), noyau `kw×kh` impair (rectangulaire
+  possible, pour la séparabilité). `conv_image` l'applique à chaque canal.
+- **Convention (§4)** : corrélation, masque non retourné,
+  `R(x,y) = Σ_v Σ_u I(x+u−c, y+v−c)·K(u,v)`. Arrondi `(int)(v+0.5)` et clamp
+  0..255 uniquement à l'écriture.
+- **Bords** : `zero` (0 hors image), `replicate` (défaut, pixel du bord
+  répété), `mirror` (réflexion sans répéter le bord, `I(−1) = I(1)`, comme
+  `img_get_border`), `partial` (seuls les coefficients dans l'image, résultat
+  remis à l'échelle `× Σ_tout K / Σ_dans K` ; pas de remise à l'échelle si
+  l'une des deux sommes est nulle).
+- **Paramètres** : validés dans `src/common.c` (type, bornes, enum, nom
+  inconnu) → code 2 sans jamais corriger une valeur en silence.
+- **Couleur** : une entrée PPM est filtrée canal par canal et produit
+  `result.ppm` (indiqué dans `notes` du manifeste et dans la ligne JSON).
+
+## ⚠️ Limitations connues
+
+- `src/imgio.c` (copie non modifiable de `shared/imgio/`) saute tous les
+  blancs après l'en-tête P5/P6 : une image dont le premier pixel vaut 9, 10,
+  13, 32 ou 35 est mal lue (code 3). Signalé à M01.
+- `convolve` : `ksize` impair entre 1 et 15 ; le noyau doit contenir
+  exactement `ksize²` nombres (point décimal). Pas de décalage +128 : les
+  résultats négatifs (noyaux dérivateurs) deviennent 0.
+- Valeurs exactement à ,5 : leur arrondi dépend des derniers bits du calcul
+  en virgule flottante (ordre des additions). Le binaire est déterministe,
+  mais une autre implémentation peut différer de ±1 sur ces pixels.
+
+## 📅 Journal de développement
+
+| Date | Action |
+|---|---|
+| 2026-12-30 | Initialisation du lot (C, imgio, build.sh, moteur de convolution) + `convolve` |

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "group": "M05",
+  "owner": "Joel Taba",
+  "binary": "traitimg-m05",
+  "language": "c",
+  "algorithms": [
+    {
+      "id": "convolve",
+      "label": "Convolution (noyau personnalisé)",
+      "chapter": 3,
+      "summary": "Applique un noyau ksize×ksize fourni ligne par ligne : chaque pixel devient la somme pondérée de son voisinage. Permet d'essayer n'importe quel filtre linéaire (lissage, accentuation, dérivée…).",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image convoluée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du noyau (impaire)", "type": "int",
+          "default": 3, "min": 1, "max": 15, "step": 2 },
+        { "name": "kernel", "label": "Noyau : ksize² nombres, ligne par ligne, séparés par des virgules", "type": "string",
+          "default": "0,0,0,0,1,0,0,0,0" },
+        { "name": "normalize", "label": "Diviser par la somme des coefficients", "type": "bool",
+          "default": false },
+        { "name": "border", "label": "Gestion des bords", "type": "enum",
+          "values": ["zero", "replicate", "mirror", "partial"], "default": "replicate" }
+      ],
+      "notes": "Corrélation (masque non retourné, convention OpenCV). Le noyau doit contenir exactement ksize² valeurs (point décimal). Les résultats négatifs sont ramenés à 0, ceux > 255 à 255. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
+    }
+  ]
+}

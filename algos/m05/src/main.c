@@ -1,0 +1,325 @@
+/* main.c — point d'entrée de traitimg-m05 (lot M05 : convolution et
+ * filtres linéaires).
+ *
+ *   traitimg-m05 <algo_id> --in <image> --out <dossier> [--param nom=valeur]...
+ *   traitimg-m05 --list | --help | selftest
+ *
+ * Contrat (§3 du cahier des charges) :
+ *   - stdout ne reçoit QU'UNE ligne JSON (ok ou erreur) ;
+ *   - tout le reste (diagnostics) part sur stderr ;
+ *   - codes retour 0 / 2 / 3 / 4 / 5.
+ */
+#define _POSIX_C_SOURCE 200809L  /* mkdtemp, clock_gettime */
+
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "m05.h"
+#include "manifest_gen.h"   /* MANIFEST_JSON, généré par build.sh depuis manifest.json */
+
+/* ------------------------------------------------------------------ */
+/* Registre des algorithmes : ajouter une ligne par nouvel algorithme  */
+/* ------------------------------------------------------------------ */
+
+static const Algo *const ALGOS[] = {
+    &ALGO_CONVOLVE,
+};
+#define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
+
+static const Algo *find_algo(const char *id) {
+    for (int i = 0; i < N_ALGOS; i++)
+        if (strcmp(ALGOS[i]->id, id) == 0) return ALGOS[i];
+    return NULL;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sortie JSON sur stdout                                              */
+/* ------------------------------------------------------------------ */
+
+static void json_string(FILE *f, const char *s) {
+    fputc('"', f);
+    for (; *s; s++) {
+        unsigned char c = (unsigned char)*s;
+        if (c == '"' || c == '\\') { fputc('\\', f); fputc(c, f); }
+        else if (c == '\n') fputs("\\n", f);
+        else if (c == '\t') fputs("\\t", f);
+        else if (c < 0x20)  fprintf(f, "\\u%04x", c);
+        else fputc(c, f);
+    }
+    fputc('"', f);
+}
+
+static int report_error(int code, const char *message) {
+    fprintf(stderr, "traitimg-m05: %s\n", message);
+    printf("{\"status\":\"error\",\"code\":%d,\"message\":", code);
+    json_string(stdout, message);
+    printf("}\n");
+    return code;
+}
+
+static void report_ok(const Ctx *ctx, double ms) {
+    printf("{\"status\":\"ok\",\"outputs\":[");
+    for (int i = 0; i < ctx->n_outputs; i++) {
+        if (i) putchar(',');
+        json_string(stdout, ctx->outputs[i]);
+    }
+    printf("],\"ms\":%.1f}\n", ms);
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilitaires                                                         */
+/* ------------------------------------------------------------------ */
+
+static double now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
+}
+
+/* Équivalent de `mkdir -p`, sans passer par system(). 0 si succès. */
+static int mkdir_p(const char *path) {
+    char buf[4096];
+    size_t len = strlen(path);
+    if (len == 0 || len >= sizeof buf) return -1;
+    memcpy(buf, path, len + 1);
+    for (char *p = buf + 1; *p; p++) {
+        if (*p != '/') continue;
+        *p = '\0';
+        if (mkdir(buf, 0755) != 0 && errno != EEXIST) return -1;
+        *p = '/';
+    }
+    if (mkdir(buf, 0755) != 0 && errno != EEXIST) return -1;
+    struct stat st;
+    return (stat(buf, &st) == 0 && S_ISDIR(st.st_mode)) ? 0 : -1;
+}
+
+static void usage(FILE *f) {
+    fprintf(f,
+        "traitimg-m05 : convolution et filtres linéaires (lot M05)\n"
+        "\n"
+        "usage : traitimg-m05 <algo> --in <image.pgm|.ppm> --out <dossier> [--param nom=valeur]...\n"
+        "        traitimg-m05 --list     affiche manifest.json\n"
+        "        traitimg-m05 --help     affiche cette aide\n"
+        "        traitimg-m05 selftest   exécute les tests internes\n"
+        "\n"
+        "algorithmes :");
+    for (int i = 0; i < N_ALGOS; i++) fprintf(f, " %s", ALGOS[i]->id);
+    fprintf(f, "\n");
+}
+
+/* ------------------------------------------------------------------ */
+/* selftest                                                            */
+/* ------------------------------------------------------------------ */
+
+static int st_fail;
+#define CHECK(cond, what) do {                                   \
+        if (cond) fprintf(stderr, "  ok   %s\n", what);          \
+        else { fprintf(stderr, "  FAIL %s\n", what); st_fail++; } \
+    } while (0)
+
+/* Petite image déterministe : la valeur dépend de (x, y, ch). */
+static Image *make_pattern(int w, int h, int c) {
+    Image *im = img_new(w, h, c);
+    if (!im) return NULL;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+            for (int ch = 0; ch < c; ch++)
+                im->px[((size_t)y * w + x) * c + ch] =
+                    (unsigned char)((x * 37 + y * 11 + ch * 71 + 40) % 256);
+    return im;
+}
+
+static int same_image(const Image *a, const Image *b) {
+    return a && b && a->w == b->w && a->h == b->h && a->c == b->c
+        && memcmp(a->px, b->px, (size_t)a->w * a->h * a->c) == 0;
+}
+
+static void selftest_io(void) {
+    char dir[] = "/tmp/traitimg-m05-XXXXXX";
+    if (!mkdtemp(dir)) { CHECK(0, "création d'un dossier temporaire"); return; }
+
+    for (int c = 1; c <= 3; c += 2) {
+        char path[128];
+        snprintf(path, sizeof path, "%s/rt.%s", dir, c == 1 ? "pgm" : "ppm");
+        Image *a = make_pattern(13, 7, c);
+        int written = a && img_write(path, a);
+        Image *b = written ? img_read(path) : NULL;
+        CHECK(written, c == 1 ? "écriture PGM" : "écriture PPM");
+        CHECK(b && b->w == 13 && b->h == 7 && b->c == c, "dimensions relues");
+        CHECK(same_image(a, b), "aller-retour read -> write -> read identique");
+        img_free(a); img_free(b);
+        remove(path);
+    }
+    rmdir(dir);
+}
+
+/* ---- moteur de convolution et convolve --------------------------- */
+
+static Image *make_gray(int w, int h, const unsigned char *px) {
+    Image *im = img_new(w, h, 1);
+    if (im) memcpy(im->px, px, (size_t)w * h);
+    return im;
+}
+
+static void selftest_convolve(void) {
+    double id[9] = { 0,0,0, 0,1,0, 0,0,0 };
+    Image *a = make_pattern(17, 11, 3);
+    Image *b = a ? conv_image(a, id, 3, 3, BORDER_REPLICATE) : NULL;
+    CHECK(same_image(a, b), "convolve : noyau identité -> image inchangée");
+    img_free(b);
+
+    /* Corrélation (§4), masque non retourné : un 1 à DROITE du centre
+     * donne R(x) = I(x+1) -> l'image se décale vers la gauche. */
+    unsigned char row[5] = { 10, 20, 30, 40, 50 };
+    double right[9] = { 0,0,0, 0,0,1, 0,0,0 };
+    Image *r = make_gray(5, 1, row);
+    Image *rs = r ? conv_image(r, right, 3, 3, BORDER_REPLICATE) : NULL;
+    unsigned char want_shift[5] = { 20, 30, 40, 50, 50 };   /* bord répliqué */
+    CHECK(rs && memcmp(rs->px, want_shift, 5) == 0,
+          "convolve : corrélation, 1 à droite du centre -> R(x) = I(x+1)");
+    img_free(rs);
+
+    /* Les 4 bords, moyenneur 3×3 normalisé, sur une ligne 10,20,30,40,50
+     * (le noyau 3×3 sur une image d'une ligne : seule la ligne du milieu
+     * est dans l'image, les deux autres sont hors image).
+     *   replicate : lignes haut/bas = la ligne elle-même -> moyenne 1D
+     *               x=0 : (10+10+20)/3 = 13.33 -> 13
+     *   zero      : 6 coefficients sur 9 hors image -> x=1 : 60/9 = 6.67 -> 7
+     *   mirror    : I(-1) = I(1) ; image de hauteur 1 -> la ligne
+     *               x=0 : (20+10+20)/3 = 16.67 -> 17
+     *   partial   : seuls les pixels présents, remis à l'échelle
+     *               x=0 : (10+20)/2 = 15 ; x=2 : 30                     */
+    double mean[9] = { 1,1,1, 1,1,1, 1,1,1 };
+    m05_normalize_kernel(mean, 9);
+    struct { Border b; unsigned char want[5]; const char *what; } cases[] = {
+        { BORDER_REPLICATE, { 13, 20, 30, 40, 47 }, "convolve : bord replicate" },
+        { BORDER_ZERO,      {  3,  7, 10, 13, 10 }, "convolve : bord zero" },
+        { BORDER_MIRROR,    { 17, 20, 30, 40, 43 }, "convolve : bord mirror" },
+        { BORDER_PARTIAL,   { 15, 20, 30, 40, 45 }, "convolve : bord partial" },
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        Image *o = r ? conv_image(r, mean, 3, 3, cases[i].b) : NULL;
+        CHECK(o && memcmp(o->px, cases[i].want, 5) == 0, cases[i].what);
+        img_free(o);
+    }
+    img_free(r);
+
+    /* Lecture du noyau : nombre de valeurs exact, nombres décimaux. */
+    double k[9];
+    char msg[256];
+    int ok = m05_parse_kernel("0.5, -1, 2e-1,0,0,0,0,0,1", k, 9, msg, sizeof msg) == RC_OK
+          && k[0] == 0.5 && k[1] == -1.0 && k[2] == 0.2;
+    const char *bad[] = { "", "1,2,3", "1,2,3,4,5,6,7,8,9,10", "1,2,x,4,5,6,7,8,9", "1,,3,4,5,6,7,8,9" };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++)
+        if (m05_parse_kernel(bad[i], k, 9, msg, sizeof msg) != RC_ARGS) ok = 0;
+    CHECK(ok, "convolve : lecture du noyau (décimaux acceptés, mauvais nombre refusé)");
+
+    /* Normalisation : somme nulle -> noyau laissé tel quel. */
+    double sob[9] = { -1,0,1, -2,0,2, -1,0,1 };
+    m05_normalize_kernel(sob, 9);
+    CHECK(sob[0] == -1 && sob[5] == 2, "convolve : somme nulle -> pas de normalisation");
+    img_free(a);
+}
+
+static int run_selftest(void) {
+    st_fail = 0;
+    fprintf(stderr, "selftest traitimg-m05\n");
+    selftest_io();
+    selftest_convolve();
+    fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
+    return st_fail ? 1 : 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* main                                                                */
+/* ------------------------------------------------------------------ */
+
+int main(int argc, char **argv) {
+    if (argc < 2) {
+        usage(stderr);
+        return report_error(RC_ARGS, "missing algorithm id");
+    }
+    if (strcmp(argv[1], "--list") == 0) { fputs(MANIFEST_JSON, stdout); return 0; }
+    if (strcmp(argv[1], "--help") == 0) { usage(stdout); return 0; }
+    if (strcmp(argv[1], "selftest") == 0) return run_selftest();
+
+    const char *algo_id = argv[1];
+    const char *in_path = NULL, *out_dir = NULL;
+    RawParam raw[MAX_PARAMS];
+    int nraw = 0;
+    char msg[512];
+
+    /* 1. Lecture des arguments */
+    for (int i = 2; i < argc; i++) {
+        const char *arg = argv[i];
+        int has_value = i + 1 < argc;
+        if (strcmp(arg, "--in") == 0 && has_value) {
+            in_path = argv[++i];
+        } else if (strcmp(arg, "--out") == 0 && has_value) {
+            out_dir = argv[++i];
+        } else if (strcmp(arg, "--param") == 0 && has_value) {
+            const char *kv = argv[++i];
+            const char *eq = strchr(kv, '=');
+            if (!eq || eq == kv) {
+                snprintf(msg, sizeof msg, "bad --param '%s' (expected name=value)", kv);
+                return report_error(RC_ARGS, msg);
+            }
+            size_t klen = (size_t)(eq - kv);
+            if (nraw >= MAX_PARAMS || klen >= sizeof raw[0].name)
+                return report_error(RC_ARGS, "too many or too long parameters");
+            memcpy(raw[nraw].name, kv, klen);
+            raw[nraw].name[klen] = '\0';
+            raw[nraw].value = eq + 1;
+            nraw++;
+        } else {
+            snprintf(msg, sizeof msg, "unknown or incomplete argument '%s'", arg);
+            return report_error(RC_ARGS, msg);
+        }
+    }
+
+    /* 2. Algorithme et paramètres (avant de toucher au disque) */
+    const Algo *algo = find_algo(algo_id);
+    if (!algo) {
+        snprintf(msg, sizeof msg, "unknown algorithm '%s'", algo_id);
+        return report_error(RC_ARGS, msg);
+    }
+    Params params;
+    int rc = params_resolve(algo->params, algo->n_params, raw, nraw, &params, msg, sizeof msg);
+    if (rc != RC_OK) return report_error(rc, msg);
+    if (!out_dir) return report_error(RC_ARGS, "missing --out");
+    if (!in_path) return report_error(RC_ARGS, "missing --in");
+
+    /* 3. Image d'entrée */
+    Image *in = img_read(in_path);
+    if (!in) {
+        snprintf(msg, sizeof msg, "cannot read %s (expected PGM/PPM, maxval <= 255)", in_path);
+        return report_error(RC_INPUT, msg);
+    }
+    if ((algo->input == IN_GRAY && in->c != 1) || (algo->input == IN_RGB && in->c != 3)) {
+        snprintf(msg, sizeof msg, "%s expects a %s image", algo->id,
+                 algo->input == IN_GRAY ? "grayscale (PGM)" : "color (PPM)");
+        img_free(in);
+        return report_error(RC_IMPOSS, msg);
+    }
+
+    /* 4. Dossier de sortie puis exécution */
+    if (mkdir_p(out_dir) != 0) {
+        img_free(in);
+        snprintf(msg, sizeof msg, "cannot create output directory %s", out_dir);
+        return report_error(RC_INTERNAL, msg);
+    }
+    Ctx ctx = { .out_dir = out_dir };
+    double t0 = now_ms();
+    rc = algo->run(in, &params, &ctx);
+    double ms = now_ms() - t0;
+    img_free(in);
+
+    if (rc != RC_OK) return report_error(rc, ctx.message[0] ? ctx.message : "algorithm failed");
+    report_ok(&ctx, ms);
+    return RC_OK;
+}
