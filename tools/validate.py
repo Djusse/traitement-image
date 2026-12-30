@@ -497,9 +497,14 @@ def validate(lot: Path, args) -> tuple[dict, bool]:
                 )
             big_out = work_root / algo_id / "big"
             big_out.mkdir()
+            # Les images passées en paramètre doivent suivre la taille de l'entrée
+            # (sinon les opérations entre images refusent, à raison, le calcul).
+            big_extra: list[str] = []
+            for name, value in default_params(algo, big_images[channels]).items():
+                big_extra.extend(["--param", f"{name}={value}"])
             big_code, _, big_stderr, big_ms = run_binary(
                 binary,
-                [algo_id, "--in", str(big_images[channels]), "--out", str(big_out), *extra],
+                [algo_id, "--in", str(big_images[channels]), "--out", str(big_out), *big_extra],
                 lot, args.timeout,
             )
             if big_code != 0:
