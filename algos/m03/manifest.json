@@ -179,6 +179,33 @@
         }
       ],
       "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "mul",
+      "label": "Multiplication par un ratio",
+      "chapter": 2,
+      "summary": "Multiplie chaque pixel par un ratio, avec saturation à 255. Au-dessus de 1 l'image s'éclaircit, en dessous elle s'assombrit.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image multipliée"
+        }
+      ],
+      "params": [
+        {
+          "name": "ratio",
+          "label": "Ratio",
+          "type": "float",
+          "default": 1.5,
+          "min": 0,
+          "max": 8,
+          "step": 0.1
+        }
+      ],
+      "notes": "Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
     }
   ]
 }

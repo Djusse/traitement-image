@@ -215,5 +215,39 @@
       "result.ppm": "tests/expected/sub_color_abs.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "mul — ratio par défaut (1.5)",
+    "algo": "mul",
+    "input": "tests/images/scene_a.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/mul_scene_default.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mul — assombrissement (0.4)",
+    "algo": "mul",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ratio": 0.4
+    },
+    "expected": {
+      "result.pgm": "tests/expected/mul_scene_0.4.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mul — couleur, ratio 2",
+    "algo": "mul",
+    "input": "tests/images/color_b.ppm",
+    "params": {
+      "ratio": 2
+    },
+    "expected": {
+      "result.ppm": "tests/expected/mul_color_2.ppm"
+    },
+    "tolerance": 0
   }
 ]
