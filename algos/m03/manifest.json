@@ -6,6 +6,38 @@
   "language": "c",
   "algorithms": [
     {
+      "id": "logic_and",
+      "label": "ET logique",
+      "chapter": 2,
+      "summary": "Intersection de deux masques : un pixel est blanc seulement s'il est blanc (≥ seuil) dans les deux images.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Intersection des masques"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        },
+        {
+          "name": "threshold",
+          "label": "Seuil de binarisation",
+          "type": "int",
+          "default": 128,
+          "min": 0,
+          "max": 255,
+          "step": 1
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
       "id": "logic_not",
       "label": "NON logique (complément)",
       "chapter": 2,

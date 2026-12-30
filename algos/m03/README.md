@@ -2,7 +2,7 @@
 
 **Responsable** : Delta  
 **Langage** : C (C11, libc et libm uniquement)  
-**Statut** : En cours (1/9 obligatoires)
+**Statut** : En cours (2/9 obligatoires)
 
 Opérations ponctuelles du chapitre 2 (§2.3 de la synthèse du cours) entre
 l'image d'entrée `a` (`--in`) et une ou plusieurs autres images.
@@ -11,7 +11,7 @@ l'image d'entrée `a` (`--in`) et une ou plusieurs autres images.
 
 | ID | Priorité | Description | Paramètres (défaut) | Statut |
 |---|---|---|---|---|
-| `logic_and` | O | Intersection de masques : blanc si `a ≥ T` et `b ≥ T` | `ref`, `threshold` (128) | ❌ |
+| `logic_and` | O | Intersection de masques : blanc si `a ≥ T` et `b ≥ T` | `ref`, `threshold` (128) | ✅ |
 | `logic_or` | O | Union de masques : blanc si `a ≥ T` ou `b ≥ T` | `ref`, `threshold` (128) | ❌ |
 | `logic_xor` | O | Blanc si un seul des deux masques est blanc | `ref`, `threshold` (128) | ❌ |
 | `logic_not` | O | Complément : blanc si `a < T` | `threshold` (128) | ✅ |
