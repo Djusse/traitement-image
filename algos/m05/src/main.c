@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -29,6 +30,7 @@
 static const Algo *const ALGOS[] = {
     &ALGO_CONVOLVE,
     &ALGO_MEAN,
+    &ALGO_GAUSSIAN,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -256,12 +258,48 @@ static void selftest_mean(void) {
     img_free(io); img_free(i3);
 }
 
+static void selftest_gaussian(void) {
+    /* Noyau 5×5, sigma 1 : somme 1, symétrique, maximum au centre,
+     * rapport centre / voisin direct = exp(1/2). */
+    double k[25];
+    gaussian_kernel_2d(k, 5, 1.0);
+    double s = 0;
+    int sym = 1;
+    for (int v = 0; v < 5; v++)
+        for (int u = 0; u < 5; u++) {
+            s += k[v * 5 + u];
+            if (k[v * 5 + u] != k[u * 5 + v] || k[v * 5 + u] != k[v * 5 + (4 - u)]) sym = 0;
+            if (k[v * 5 + u] > k[12]) sym = 0;
+        }
+    CHECK(s > 0.999999 && s < 1.000001, "gaussian : noyau normalisé (somme 1)");
+    CHECK(sym, "gaussian : noyau symétrique, maximum au centre");
+    CHECK(fabs(k[12] / k[13] - exp(0.5)) < 1e-12, "gaussian : G(0,0)/G(1,0) = exp(1/(2σ²))");
+
+    /* Valeur exacte : la gaussienne 2D est le produit de deux 1D, donc
+     * Σ G = (1 + 2e^(−1/2) + 2e^(−2))² et G(0,0) = 1 / Σ G ≈ 0.16210. */
+    double s1 = 1 + 2 * exp(-0.5) + 2 * exp(-2.0);
+    CHECK(fabs(k[12] - 1 / (s1 * s1)) < 1e-12 && fabs(k[0] - exp(-4.0) / (s1 * s1)) < 1e-12,
+          "gaussian : sigma 1, 5×5 : centre et coin exacts");
+
+    /* Sigma très petit -> presque identité ; image constante inchangée. */
+    double k3[9];
+    gaussian_kernel_2d(k3, 3, 0.1);
+    CHECK(k3[4] > 0.999999, "gaussian : sigma 0.1 -> noyau quasi identité");
+    unsigned char flat[35];
+    memset(flat, 140, sizeof flat);
+    Image *c = make_gray(7, 5, flat);
+    Image *co = c ? conv_image(c, k, 5, 5, BORDER_REPLICATE) : NULL;
+    CHECK(same_image(c, co), "gaussian : image constante inchangée");
+    img_free(co); img_free(c);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m05\n");
     selftest_io();
     selftest_convolve();
     selftest_mean();
+    selftest_gaussian();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

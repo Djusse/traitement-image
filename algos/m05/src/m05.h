@@ -163,4 +163,8 @@ extern const Algo ALGO_CONVOLVE;
 void mean_kernel(double *k, int ksize);   /* k[ksize²] = 1/ksize² */
 extern const Algo ALGO_MEAN;
 
+/* algo_gaussian.c */
+void gaussian_kernel_2d(double *k, int ksize, double sigma);   /* normalisé, somme 1 */
+extern const Algo ALGO_GAUSSIAN;
+
 #endif

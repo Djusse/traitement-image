@@ -10,7 +10,7 @@
 |---|---|---|---|
 | `convolve` | O | Convolution générique, noyau `ksize×ksize` fourni, 4 modes de bord | ✅ |
 | `mean` | O | Filtre moyenneur `k×k` | ✅ |
-| `gaussian` | O | Filtre gaussien 2D calculé depuis `sigma` | ❌ |
+| `gaussian` | O | Filtre gaussien 2D calculé depuis `sigma` | ✅ |
 | `gaussian_separable` | O | Filtre gaussien en deux passes 1D | ❌ |
 | `sharpen` | O | Accentuation par masque flou | ❌ |
 | `emboss` | B | Relief, décalage +128 | ❌ |
@@ -51,6 +51,9 @@ bin/traitimg-m05 convolve --in tests/images/gray.pgm --out /tmp/out \
     --param kernel=1,1,1,1,1,1,1,1,1 --param normalize=true --param border=partial
 # Filtre moyenneur 7×7
 bin/traitimg-m05 mean --in tests/images/gray.pgm --out /tmp/out --param ksize=7
+# Filtre gaussien 13×13, σ = 2
+bin/traitimg-m05 gaussian --in tests/images/gray.pgm --out /tmp/out \
+    --param ksize=13 --param sigma=2.0
 ```
 
 ## 📝 Notes d'implémentation
@@ -90,6 +93,10 @@ bin/traitimg-m05 mean --in tests/images/gray.pgm --out /tmp/out --param ksize=7
 - `mean` : `ksize` impair entre 3 et 15, bords toujours répliqués (seul
   paramètre prévu par le cahier). Pour un autre bord, utiliser `convolve`
   avec un noyau de 1 et `normalize=true`.
+- `gaussian` : `ksize` impair entre 3 et 15, `sigma` entre 0.1 et 10, bords
+  répliqués. Le noyau est tronqué à `ksize×ksize` puis renormalisé : si
+  `ksize` est petit devant `6σ+1`, la cloche est coupée et le résultat se
+  rapproche du moyenneur.
 
 ## 📅 Journal de développement
 
@@ -97,3 +104,4 @@ bin/traitimg-m05 mean --in tests/images/gray.pgm --out /tmp/out --param ksize=7
 |---|---|
 | 2026-12-30 | Initialisation du lot (C, imgio, build.sh, moteur de convolution) + `convolve` |
 | 2026-12-30 | `mean` : filtre moyenneur k×k (noyau 1/k², bords répliqués) |
+| 2026-12-30 | `gaussian` : filtre gaussien 2D (noyau calculé depuis σ, normalisé à 1) |

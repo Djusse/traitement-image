@@ -42,6 +42,24 @@
           "default": 3, "min": 3, "max": 15, "step": 2 }
       ],
       "notes": "Bords répliqués. Plus ksize est grand, plus le flou est fort. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "gaussian",
+      "label": "Filtre gaussien",
+      "chapter": 3,
+      "summary": "Lissage pondéré : les voisins proches comptent plus que les lointains, selon une gaussienne G(u,v) = exp(−(u²+v²)/(2σ²)) normalisée à 1. Réduit le bruit en floutant moins les contours que le moyenneur.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image lissée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du noyau (impaire)", "type": "int",
+          "default": 5, "min": 3, "max": 15, "step": 2 },
+        { "name": "sigma", "label": "Écart-type σ", "type": "float",
+          "default": 1.0, "min": 0.1, "max": 10, "step": 0.1 }
+      ],
+      "notes": "Bords répliqués. Pour que le noyau ne coupe pas la gaussienne, choisir ksize ≈ 6σ+1 (σ=1 → 7, σ=2 → 13) ; un ksize trop petit tronque la cloche et rapproche le résultat du moyenneur. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
     }
   ]
 }

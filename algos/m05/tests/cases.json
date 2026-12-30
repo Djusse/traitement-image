@@ -137,5 +137,38 @@
       "result.ppm": "tests/expected/mean_color_5.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "gaussian — 5×5, σ=1 (défaut)",
+    "algo": "gaussian",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_gray_5_1.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gaussian — 13×13, σ=2",
+    "algo": "gaussian",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 13,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_gray_13_2.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gaussian — image couleur, défaut",
+    "algo": "gaussian",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/gaussian_color_5_1.ppm"
+    },
+    "tolerance": 0
   }
 ]
