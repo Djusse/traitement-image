@@ -20,6 +20,7 @@ extern const Algo ALGO_LOGIC_NOT;
 extern const Algo ALGO_ADD;
 extern const Algo ALGO_SUB;
 extern const Algo ALGO_MUL;
+extern const Algo ALGO_BLEND;
 
 static const Algo *const ALGOS[] = {
     &ALGO_LOGIC_AND,
@@ -29,6 +30,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_ADD,
     &ALGO_SUB,
     &ALGO_MUL,
+    &ALGO_BLEND,
 };
 #define N_ALGOS (sizeof ALGOS / sizeof ALGOS[0])
 

@@ -206,6 +206,38 @@
         }
       ],
       "notes": "Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "blend",
+      "label": "Mélange pondéré",
+      "chapter": 2,
+      "summary": "Superpose deux images : α·a + (1 − α)·b. Avec α = 1 on retrouve l'image d'entrée, avec α = 0 la seconde image.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Mélange des images"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        },
+        {
+          "name": "alpha",
+          "label": "Poids α de l'image d'entrée",
+          "type": "float",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
     }
   ]
 }

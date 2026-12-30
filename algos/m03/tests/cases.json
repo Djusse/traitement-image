@@ -249,5 +249,43 @@
       "result.ppm": "tests/expected/mul_color_2.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "blend — moitié-moitié",
+    "algo": "blend",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/blend_scenes_default.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "blend — alpha 0.3",
+    "algo": "blend",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm",
+      "alpha": 0.3
+    },
+    "expected": {
+      "result.pgm": "tests/expected/blend_scenes_0.3.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "blend — couleur, alpha 0.7",
+    "algo": "blend",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm",
+      "alpha": 0.7
+    },
+    "expected": {
+      "result.ppm": "tests/expected/blend_color_0.7.ppm"
+    },
+    "tolerance": 0
   }
 ]
