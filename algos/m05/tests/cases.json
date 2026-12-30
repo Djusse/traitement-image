@@ -103,5 +103,39 @@
       "result.ppm": "tests/expected/convolve_color_sharpen.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "mean — 3×3 par défaut",
+    "algo": "mean",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/mean_gray_3.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mean — 7×7 (flou plus fort)",
+    "algo": "mean",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 7
+    },
+    "expected": {
+      "result.pgm": "tests/expected/mean_gray_7.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mean — 5×5 sur image couleur",
+    "algo": "mean",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "ksize": 5
+    },
+    "expected": {
+      "result.ppm": "tests/expected/mean_color_5.ppm"
+    },
+    "tolerance": 0
   }
 ]

@@ -9,7 +9,7 @@
 | ID | Priorité | Description | Statut |
 |---|---|---|---|
 | `convolve` | O | Convolution générique, noyau `ksize×ksize` fourni, 4 modes de bord | ✅ |
-| `mean` | O | Filtre moyenneur `k×k` | ❌ |
+| `mean` | O | Filtre moyenneur `k×k` | ✅ |
 | `gaussian` | O | Filtre gaussien 2D calculé depuis `sigma` | ❌ |
 | `gaussian_separable` | O | Filtre gaussien en deux passes 1D | ❌ |
 | `sharpen` | O | Accentuation par masque flou | ❌ |
@@ -49,6 +49,8 @@ bin/traitimg-m05 convolve --in tests/images/gray.pgm --out /tmp/out \
 # Moyenneur 3×3 (normalisé), bords en mode partial
 bin/traitimg-m05 convolve --in tests/images/gray.pgm --out /tmp/out \
     --param kernel=1,1,1,1,1,1,1,1,1 --param normalize=true --param border=partial
+# Filtre moyenneur 7×7
+bin/traitimg-m05 mean --in tests/images/gray.pgm --out /tmp/out --param ksize=7
 ```
 
 ## 📝 Notes d'implémentation
@@ -85,9 +87,13 @@ bin/traitimg-m05 convolve --in tests/images/gray.pgm --out /tmp/out \
 - Valeurs exactement à ,5 : leur arrondi dépend des derniers bits du calcul
   en virgule flottante (ordre des additions). Le binaire est déterministe,
   mais une autre implémentation peut différer de ±1 sur ces pixels.
+- `mean` : `ksize` impair entre 3 et 15, bords toujours répliqués (seul
+  paramètre prévu par le cahier). Pour un autre bord, utiliser `convolve`
+  avec un noyau de 1 et `normalize=true`.
 
 ## 📅 Journal de développement
 
 | Date | Action |
 |---|---|
 | 2026-12-30 | Initialisation du lot (C, imgio, build.sh, moteur de convolution) + `convolve` |
+| 2026-12-30 | `mean` : filtre moyenneur k×k (noyau 1/k², bords répliqués) |

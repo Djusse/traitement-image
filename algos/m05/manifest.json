@@ -26,6 +26,22 @@
           "values": ["zero", "replicate", "mirror", "partial"], "default": "replicate" }
       ],
       "notes": "Corrélation (masque non retourné, convention OpenCV). Le noyau doit contenir exactement ksize² valeurs (point décimal). Les résultats négatifs sont ramenés à 0, ceux > 255 à 255. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "mean",
+      "label": "Filtre moyenneur",
+      "chapter": 3,
+      "summary": "Remplace chaque pixel par la moyenne de son voisinage k×k (tous les coefficients valent 1/k²). Lisse l'image et réduit le bruit, mais floute les contours.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image lissée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du voisinage (impaire)", "type": "int",
+          "default": 3, "min": 3, "max": 15, "step": 2 }
+      ],
+      "notes": "Bords répliqués. Plus ksize est grand, plus le flou est fort. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
     }
   ]
 }

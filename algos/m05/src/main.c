@@ -28,6 +28,7 @@
 
 static const Algo *const ALGOS[] = {
     &ALGO_CONVOLVE,
+    &ALGO_MEAN,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -226,11 +227,41 @@ static void selftest_convolve(void) {
     img_free(a);
 }
 
+static void selftest_mean(void) {
+    /* Noyau : 9 coefficients de 1/9, somme 1 (luminosité conservée). */
+    double k[25];
+    mean_kernel(k, 3);
+    double s = 0;
+    for (int i = 0; i < 9; i++) s += k[i];
+    CHECK(k[0] == 1.0 / 9 && s > 0.999999 && s < 1.000001, "mean : noyau 3×3 = 1/9, somme 1");
+
+    /* Image constante -> inchangée (tout k). */
+    unsigned char flat[35];
+    memset(flat, 77, sizeof flat);
+    Image *c = make_gray(7, 5, flat);
+    double k5[25];
+    mean_kernel(k5, 5);
+    Image *co = c ? conv_image(c, k5, 5, 5, BORDER_REPLICATE) : NULL;
+    CHECK(same_image(c, co), "mean : image constante inchangée (5×5)");
+    img_free(co); img_free(c);
+
+    /* Impulsion 90 au centre d'un 3×3 noir : chaque pixel voit l'impulsion
+     * une fois -> 90/9 = 10 partout. */
+    unsigned char imp[9] = { 0,0,0, 0,90,0, 0,0,0 };
+    Image *i3 = make_gray(3, 3, imp);
+    Image *io = i3 ? conv_image(i3, k, 3, 3, BORDER_REPLICATE) : NULL;
+    int ok = io != NULL;
+    for (int j = 0; ok && j < 9; j++) if (io->px[j] != 10) ok = 0;
+    CHECK(ok, "mean : impulsion 90 étalée en 10 sur tout le voisinage");
+    img_free(io); img_free(i3);
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m05\n");
     selftest_io();
     selftest_convolve();
+    selftest_mean();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

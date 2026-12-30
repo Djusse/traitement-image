@@ -159,4 +159,8 @@ int    m05_parse_kernel(const char *text, double *k, int n, char *msg, size_t ms
 void   m05_normalize_kernel(double *k, int n);
 extern const Algo ALGO_CONVOLVE;
 
+/* algo_mean.c */
+void mean_kernel(double *k, int ksize);   /* k[ksize²] = 1/ksize² */
+extern const Algo ALGO_MEAN;
+
 #endif
