@@ -127,6 +127,29 @@
         }
       ],
       "notes": "Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "add",
+      "label": "Addition d'images",
+      "chapter": 2,
+      "summary": "Addition saturée min(a + b, 255). Additionner une image à elle-même augmente sa luminance.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Somme des images"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
     }
   ]
 }

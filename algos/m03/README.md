@@ -2,7 +2,7 @@
 
 **Responsable** : Delta  
 **Langage** : C (C11, libc et libm uniquement)  
-**Statut** : En cours (4/9 obligatoires)
+**Statut** : En cours (5/9 obligatoires)
 
 Opérations ponctuelles du chapitre 2 (§2.3 de la synthèse du cours) entre
 l'image d'entrée `a` (`--in`) et une ou plusieurs autres images.
@@ -15,7 +15,7 @@ l'image d'entrée `a` (`--in`) et une ou plusieurs autres images.
 | `logic_or` | O | Union de masques : blanc si `a ≥ T` ou `b ≥ T` | `ref`, `threshold` (128) | ✅ |
 | `logic_xor` | O | Blanc si un seul des deux masques est blanc | `ref`, `threshold` (128) | ✅ |
 | `logic_not` | O | Complément : blanc si `a < T` | `threshold` (128) | ✅ |
-| `add` | O | Addition saturée `min(a + b, 255)` | `ref` | ❌ |
+| `add` | O | Addition saturée `min(a + b, 255)` | `ref` | ✅ |
 | `sub` | O | `max(a − b, 0)`, ou `\|a − b\|` si `absolute=true` | `ref`, `absolute` (false) | ❌ |
 | `mul` | O | `min(a · ratio, 255)` | `ratio` (1.5, de 0 à 8) | ❌ |
 | `blend` | O | `α·a + (1 − α)·b` | `ref`, `alpha` (0.5, de 0 à 1) | ❌ |

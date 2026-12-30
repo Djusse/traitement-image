@@ -141,5 +141,41 @@
       "result.ppm": "tests/expected/logic_not_color.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "add — deux scènes",
+    "algo": "add",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/add_scenes.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "add — image avec elle-même",
+    "algo": "add",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_a.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/add_self.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "add — couleur",
+    "algo": "add",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/add_color.ppm"
+    },
+    "tolerance": 0
   }
 ]
