@@ -18,6 +18,7 @@ extern const Algo ALGO_LOGIC_OR;
 extern const Algo ALGO_LOGIC_XOR;
 extern const Algo ALGO_LOGIC_NOT;
 extern const Algo ALGO_ADD;
+extern const Algo ALGO_SUB;
 
 static const Algo *const ALGOS[] = {
     &ALGO_LOGIC_AND,
@@ -25,6 +26,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_LOGIC_XOR,
     &ALGO_LOGIC_NOT,
     &ALGO_ADD,
+    &ALGO_SUB,
 };
 #define N_ALGOS (sizeof ALGOS / sizeof ALGOS[0])
 

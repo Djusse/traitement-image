@@ -150,6 +150,35 @@
         }
       ],
       "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "sub",
+      "label": "Soustraction d'images",
+      "chapter": 2,
+      "summary": "Soustraction saturée max(a − b, 0), ou |a − b| en valeur absolue. Met en évidence un mouvement ou un défaut entre deux prises.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Différence des images"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        },
+        {
+          "name": "absolute",
+          "label": "Valeur absolue |a − b|",
+          "type": "bool",
+          "default": false
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
     }
   ]
 }

@@ -177,5 +177,43 @@
       "result.ppm": "tests/expected/add_color.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "sub — mouvement, saturée",
+    "algo": "sub",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/sub_scenes.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sub — mouvement, valeur absolue",
+    "algo": "sub",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm",
+      "absolute": true
+    },
+    "expected": {
+      "result.pgm": "tests/expected/sub_scenes_abs.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sub — couleur, valeur absolue",
+    "algo": "sub",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm",
+      "absolute": true
+    },
+    "expected": {
+      "result.ppm": "tests/expected/sub_color_abs.ppm"
+    },
+    "tolerance": 0
   }
 ]
