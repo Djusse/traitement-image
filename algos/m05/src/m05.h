@@ -177,4 +177,9 @@ extern const Algo ALGO_GAUSSIAN_SEPARABLE;
 Image *sharpen_image(const Image *in, double amount, int ksize, double sigma);
 extern const Algo ALGO_SHARPEN;
 
+/* algo_emboss.c (bonus) */
+extern const double EMBOSS_KERNEL[9];
+Image *emboss_image(const Image *in);   /* (Σ I·K) + 128 */
+extern const Algo ALGO_EMBOSS;
+
 #endif

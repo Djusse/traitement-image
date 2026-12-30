@@ -33,6 +33,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_GAUSSIAN,
     &ALGO_GAUSSIAN_SEPARABLE,
     &ALGO_SHARPEN,
+    &ALGO_EMBOSS,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -374,6 +375,46 @@ static void selftest_sharpen(void) {
     plane_free(p); plane_free(b); img_free(r); img_free(a);
 }
 
+static void selftest_emboss(void) {
+    /* Noyau du cahier, somme 1 (non normalisé). */
+    double s = 0;
+    for (int i = 0; i < 9; i++) s += EMBOSS_KERNEL[i];
+    CHECK(s == 1 && EMBOSS_KERNEL[0] == -2 && EMBOSS_KERNEL[4] == 1 && EMBOSS_KERNEL[8] == 2,
+          "emboss : noyau du cahier, somme 1");
+
+    /* Zone uniforme v -> v + 128 (écrêté à 255 au-delà de 127). */
+    unsigned char flat[2][35];
+    memset(flat[0], 60, 35);
+    memset(flat[1], 200, 35);
+    Image *d = make_gray(7, 5, flat[0]), *b = make_gray(7, 5, flat[1]);
+    Image *dd = d ? emboss_image(d) : NULL, *bb = b ? emboss_image(b) : NULL;
+    CHECK(dd && bb && dd->px[17] == 188 && bb->px[17] == 255,
+          "emboss : zone uniforme v -> v + 128 (60 -> 188, 200 -> 255)");
+    img_free(dd); img_free(bb); img_free(d); img_free(b);
+
+    /* Marches verticales, ligne du milieu d'une image 6×3 (colonnes
+     * 0-2 = a, 3-5 = b). Le noyau, lu par colonne u : u=0 -> −2−1+0 = −3,
+     * u=1 -> −1+1+1 = 1, u=2 -> 0+1+2 = 3.
+     *   montée 0|20  : x=2 : 3·20 = 60  -> 188 ; x=3 : (1+3)·20 = 80 -> 208
+     *   descente 20|0 : x=2 : (−3+1)·20 = −40 -> 88 ; x=3 : −3·20 = −60 -> 68
+     *   loin du bord : v + 128 (0 -> 128, 20 -> 148).
+     * Un contour ressort clair dans un sens et sombre (ombre) dans l'autre :
+     * c'est le relief, et sans +128 les ombres (88, 68) seraient à 0.     */
+    struct { unsigned char a, b, want[6]; const char *what; } steps[] = {
+        {  0, 20, { 128, 128, 188, 208, 148, 148 }, "emboss : montée 0|20 -> contour clair (188, 208)" },
+        { 20,  0, { 148, 148,  88,  68, 128, 128 }, "emboss : descente 20|0 -> ombre (88, 68)" },
+    };
+    for (size_t i = 0; i < sizeof steps / sizeof steps[0]; i++) {
+        unsigned char px[18];
+        for (int y = 0; y < 3; y++)
+            for (int x = 0; x < 6; x++) px[y * 6 + x] = x < 3 ? steps[i].a : steps[i].b;
+        Image *st = make_gray(6, 3, px);
+        Image *so = st ? emboss_image(st) : NULL;
+        CHECK(so && memcmp(so->px + 6, steps[i].want, 6) == 0, steps[i].what);
+        img_free(so); img_free(st);
+    }
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m05\n");
@@ -383,6 +424,7 @@ static int run_selftest(void) {
     selftest_gaussian();
     selftest_gaussian_separable();
     selftest_sharpen();
+    selftest_emboss();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

@@ -13,7 +13,7 @@
 | `gaussian` | O | Filtre gaussien 2D calculé depuis `sigma` | ✅ |
 | `gaussian_separable` | O | Filtre gaussien en deux passes 1D | ✅ |
 | `sharpen` | O | Accentuation par masque flou | ✅ |
-| `emboss` | B | Relief, décalage +128 | ❌ |
+| `emboss` | B | Relief, décalage +128 | ✅ |
 
 **Légende** : O = Obligatoire, B = Bonus, ✅ = Terminé et testé, 🚧 = En cours, ❌ = Pas commencé
 
@@ -59,6 +59,8 @@ bin/traitimg-m05 gaussian_separable --in tests/images/gray.pgm --out /tmp/out \
     --param ksize=15 --param sigma=3.0
 # Accentuation forte
 bin/traitimg-m05 sharpen --in tests/images/gray.pgm --out /tmp/out --param amount=2.5
+# Relief (bonus, sans paramètre)
+bin/traitimg-m05 emboss --in tests/images/gray.pgm --out /tmp/out
 ```
 
 ## 📝 Notes d'implémentation
@@ -109,6 +111,12 @@ bin/traitimg-m05 sharpen --in tests/images/gray.pgm --out /tmp/out --param amoun
   `ksize` et `sigma`. Le flou utilisé est le gaussien séparable, gardé en
   double (`gaussian_separable_plane`). Les dépassements au-delà de 0..255
   (halos des contours) sont écrêtés.
+- `emboss` : appliqué tel que le cahier le définit (noyau de somme 1, puis
+  +128). Une zone uniforme de valeur v devient v + 128 : tout ce qui est
+  plus clair que 127 sature à 255 (environ la moitié de `gray.pgm`). Le
+  relief n'est visible que dans les zones sombres. Pour un relief sur fond
+  gris, mettre le centre du noyau à 0 (somme 0) : `convolve` avec
+  `kernel=-2,-1,0,-1,0,1,0,1,2`, mais `convolve` n'ajoute pas de décalage.
 
 ## 📅 Journal de développement
 
@@ -119,3 +127,4 @@ bin/traitimg-m05 sharpen --in tests/images/gray.pgm --out /tmp/out --param amoun
 | 2026-12-30 | `gaussian` : filtre gaussien 2D (noyau calculé depuis σ, normalisé à 1) |
 | 2026-12-30 | `gaussian_separable` : gaussien en deux passes 1D (1×k puis k×1, intermédiaire en double) |
 | 2026-12-30 | `sharpen` : accentuation par masque flou, tout en double (+ `gaussian_separable_plane`) |
+| 2026-12-30 | `emboss` (bonus) : noyau de relief du cahier + décalage 128 |

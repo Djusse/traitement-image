@@ -249,5 +249,25 @@
       "result.ppm": "tests/expected/sharpen_color_1.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "emboss — image en niveaux de gris",
+    "algo": "emboss",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/emboss_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "emboss — image couleur",
+    "algo": "emboss",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/emboss_color.ppm"
+    },
+    "tolerance": 0
   }
 ]
