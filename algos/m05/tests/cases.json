@@ -170,5 +170,38 @@
       "result.ppm": "tests/expected/gaussian_color_5_1.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "gaussian_separable — défaut = gaussian à ±1",
+    "algo": "gaussian_separable",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_gray_5_1.pgm"
+    },
+    "tolerance": 1
+  },
+  {
+    "name": "gaussian_separable — 13×13, σ=2 = gaussian à ±1",
+    "algo": "gaussian_separable",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 13,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_gray_13_2.pgm"
+    },
+    "tolerance": 1
+  },
+  {
+    "name": "gaussian_separable — couleur = gaussian à ±1",
+    "algo": "gaussian_separable",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/gaussian_color_5_1.ppm"
+    },
+    "tolerance": 1
   }
 ]

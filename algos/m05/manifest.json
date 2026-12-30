@@ -60,6 +60,24 @@
           "default": 1.0, "min": 0.1, "max": 10, "step": 0.1 }
       ],
       "notes": "Bords répliqués. Pour que le noyau ne coupe pas la gaussienne, choisir ksize ≈ 6σ+1 (σ=1 → 7, σ=2 → 13) ; un ksize trop petit tronque la cloche et rapproche le résultat du moyenneur. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "gaussian_separable",
+      "label": "Filtre gaussien séparable",
+      "chapter": 3,
+      "summary": "Même lissage que le filtre gaussien, mais calculé en deux passes 1D (lignes puis colonnes), car la gaussienne 2D est le produit de deux gaussiennes 1D. 2k multiplications par pixel au lieu de k² : bien plus rapide pour les grands noyaux.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image lissée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du noyau (impaire)", "type": "int",
+          "default": 5, "min": 3, "max": 15, "step": 2 },
+        { "name": "sigma", "label": "Écart-type σ", "type": "float",
+          "default": 1.0, "min": 0.1, "max": 10, "step": 0.1 }
+      ],
+      "notes": "Résultat identique à gaussian à ±1 niveau près (seul l'ordre des calculs flottants change). Le résultat intermédiaire reste en double : un seul arrondi, à la fin. Bords répliqués. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
     }
   ]
 }

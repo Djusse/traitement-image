@@ -167,4 +167,9 @@ extern const Algo ALGO_MEAN;
 void gaussian_kernel_2d(double *k, int ksize, double sigma);   /* normalisé, somme 1 */
 extern const Algo ALGO_GAUSSIAN;
 
+/* algo_gaussian_separable.c */
+void   gaussian_kernel_1d(double *g, int ksize, double sigma);   /* normalisé, somme 1 */
+Image *gaussian_separable_image(const Image *in, int ksize, double sigma);
+extern const Algo ALGO_GAUSSIAN_SEPARABLE;
+
 #endif

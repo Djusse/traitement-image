@@ -31,6 +31,7 @@ static const Algo *const ALGOS[] = {
     &ALGO_CONVOLVE,
     &ALGO_MEAN,
     &ALGO_GAUSSIAN,
+    &ALGO_GAUSSIAN_SEPARABLE,
 };
 #define N_ALGOS ((int)(sizeof ALGOS / sizeof ALGOS[0]))
 
@@ -293,6 +294,42 @@ static void selftest_gaussian(void) {
     img_free(co); img_free(c);
 }
 
+static void selftest_gaussian_separable(void) {
+    /* Le noyau 2D est le produit extérieur du noyau 1D : g[u]·g[v] = G(u,v). */
+    double g[7], k[49];
+    gaussian_kernel_1d(g, 7, 1.3);
+    gaussian_kernel_2d(k, 7, 1.3);
+    double err = 0, s = 0;
+    for (int v = 0; v < 7; v++) {
+        s += g[v];
+        for (int u = 0; u < 7; u++) {
+            double e = fabs(g[v] * g[u] - k[v * 7 + u]);
+            if (e > err) err = e;
+        }
+    }
+    CHECK(s > 0.999999 && s < 1.000001, "gaussian_separable : noyau 1D normalisé (somme 1)");
+    CHECK(err < 1e-15, "gaussian_separable : g·gᵀ = noyau 2D de gaussian");
+
+    /* Même image que gaussian à ±1 près (exigence du cahier), en gris et
+     * en couleur, sur une image non triviale. */
+    const struct { int ksize; double sigma; int c; } cfg[] = {
+        { 5, 1.0, 1 }, { 9, 2.5, 1 }, { 3, 0.6, 3 }, { 15, 4.0, 3 },
+    };
+    int ok = 1;
+    for (size_t i = 0; i < sizeof cfg / sizeof cfg[0]; i++) {
+        double k2[225];
+        gaussian_kernel_2d(k2, cfg[i].ksize, cfg[i].sigma);
+        Image *a = make_pattern(23, 17, cfg[i].c);
+        Image *full = a ? conv_image(a, k2, cfg[i].ksize, cfg[i].ksize, BORDER_REPLICATE) : NULL;
+        Image *sep  = a ? gaussian_separable_image(a, cfg[i].ksize, cfg[i].sigma) : NULL;
+        if (!full || !sep) ok = 0;
+        for (size_t j = 0; ok && j < (size_t)a->w * a->h * a->c; j++)
+            if (abs(full->px[j] - sep->px[j]) > 1) ok = 0;
+        img_free(full); img_free(sep); img_free(a);
+    }
+    CHECK(ok, "gaussian_separable : identique à gaussian à ±1 (gris et couleur)");
+}
+
 static int run_selftest(void) {
     st_fail = 0;
     fprintf(stderr, "selftest traitimg-m05\n");
@@ -300,6 +337,7 @@ static int run_selftest(void) {
     selftest_convolve();
     selftest_mean();
     selftest_gaussian();
+    selftest_gaussian_separable();
     fprintf(stderr, "%s (%d échec(s))\n", st_fail ? "ÉCHEC" : "SUCCÈS", st_fail);
     return st_fail ? 1 : 0;
 }

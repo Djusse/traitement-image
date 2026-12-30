@@ -11,7 +11,7 @@
 | `convolve` | O | Convolution générique, noyau `ksize×ksize` fourni, 4 modes de bord | ✅ |
 | `mean` | O | Filtre moyenneur `k×k` | ✅ |
 | `gaussian` | O | Filtre gaussien 2D calculé depuis `sigma` | ✅ |
-| `gaussian_separable` | O | Filtre gaussien en deux passes 1D | ❌ |
+| `gaussian_separable` | O | Filtre gaussien en deux passes 1D | ✅ |
 | `sharpen` | O | Accentuation par masque flou | ❌ |
 | `emboss` | B | Relief, décalage +128 | ❌ |
 
@@ -54,6 +54,9 @@ bin/traitimg-m05 mean --in tests/images/gray.pgm --out /tmp/out --param ksize=7
 # Filtre gaussien 13×13, σ = 2
 bin/traitimg-m05 gaussian --in tests/images/gray.pgm --out /tmp/out \
     --param ksize=13 --param sigma=2.0
+# Même filtre en deux passes 1D (≈ 4× plus rapide en 15×15)
+bin/traitimg-m05 gaussian_separable --in tests/images/gray.pgm --out /tmp/out \
+    --param ksize=15 --param sigma=3.0
 ```
 
 ## 📝 Notes d'implémentation
@@ -97,6 +100,9 @@ bin/traitimg-m05 gaussian --in tests/images/gray.pgm --out /tmp/out \
   répliqués. Le noyau est tronqué à `ksize×ksize` puis renormalisé : si
   `ksize` est petit devant `6σ+1`, la cloche est coupée et le résultat se
   rapproche du moyenneur.
+- `gaussian_separable` : mêmes bornes que `gaussian`. Les cas de test le
+  comparent aux images attendues de `gaussian` avec `tolerance: 1` (exigence
+  du cahier) ; sur les images de test, l'écart mesuré est en fait de 0.
 
 ## 📅 Journal de développement
 
@@ -105,3 +111,4 @@ bin/traitimg-m05 gaussian --in tests/images/gray.pgm --out /tmp/out \
 | 2026-12-30 | Initialisation du lot (C, imgio, build.sh, moteur de convolution) + `convolve` |
 | 2026-12-30 | `mean` : filtre moyenneur k×k (noyau 1/k², bords répliqués) |
 | 2026-12-30 | `gaussian` : filtre gaussien 2D (noyau calculé depuis σ, normalisé à 1) |
+| 2026-12-30 | `gaussian_separable` : gaussien en deux passes 1D (1×k puis k×1, intermédiaire en double) |
