@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { api } from '../services/api'
 import { formatParams } from '../services/params'
+import ImageCompare from './ImageCompare'
 import {
   Badge,
   Card,
@@ -14,9 +15,10 @@ import {
 
 /**
  * Étape 4 — résultat d'exécution.
- * Slider avant/après, grille des sorties, JSON parsés et histogramme.
+ * Comparaison avant/après, grille des sorties, JSON parsés et histogramme.
  */
 export default function ResultViewer({ result, onUseAsInput }) {
+  const [comparedName, setComparedName] = useState(null)
   const outputs = result?.outputs || []
   const imageOutputs = outputs.filter((output) => output.preview_url)
   const jsonOutputs = outputs.filter((output) => output.type === 'json' && output.json != null)
@@ -45,7 +47,8 @@ export default function ResultViewer({ result, onUseAsInput }) {
   }
 
   const params = result.algorithm?.params || {}
-  const firstImage = imageOutputs[0]
+  const compared = imageOutputs.find((output) => output.filename === comparedName)
+    || imageOutputs[0]
 
   return (
     <Card
@@ -82,14 +85,36 @@ export default function ResultViewer({ result, onUseAsInput }) {
           </span>
         </div>
 
-        {firstImage && (
+        {result.references?.length > 0 && (
+          <div className="reference-row">
+            {result.references.map((reference, index) => (
+              <figure key={`${reference.id}-${index}`}>
+                <img src={api.imagePreviewUrl(reference.id)} alt="" />
+                <figcaption>{reference.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+
+        {compared && (
           <section className="stack" style={{ gap: 8 }}>
-            <div className="section-title">Avant / après — glissez le curseur</div>
-            <BeforeAfterSlider
+            {imageOutputs.length > 1 && (
+              <select
+                className="select"
+                value={compared.filename}
+                onChange={(event) => setComparedName(event.target.value)}
+                aria-label="Sortie à comparer"
+              >
+                {imageOutputs.map((output) => (
+                  <option key={output.filename} value={output.filename}>{output.label}</option>
+                ))}
+              </select>
+            )}
+            <ImageCompare
               before={result.input?.preview_url}
-              after={firstImage.preview_url}
+              after={compared.preview_url}
               beforeLabel="Entrée"
-              afterLabel={firstImage.label || 'Sortie'}
+              afterLabel={compared.label || 'Sortie'}
             />
           </section>
         )}
@@ -186,33 +211,6 @@ export default function ResultViewer({ result, onUseAsInput }) {
         )}
       </div>
     </Card>
-  )
-}
-
-/* ------------------------------------------------------------------ slider */
-
-function BeforeAfterSlider({ before, after, beforeLabel, afterLabel }) {
-  const [position, setPosition] = useState(50)
-  if (!before || !after) return null
-  return (
-    <div className="compare-frame" style={{ '--pos': `${position}%` }}>
-      <img className="compare-img" src={before} alt={beforeLabel} />
-      <div className="compare-overlay">
-        <img className="compare-img" src={after} alt={afterLabel} />
-      </div>
-      <div className="compare-divider" aria-hidden="true" />
-      <input
-        className="compare-range"
-        type="range"
-        min="0"
-        max="100"
-        value={position}
-        onChange={(event) => setPosition(Number(event.target.value))}
-        aria-label="Position du curseur avant/après"
-      />
-      <span className="compare-tag left">{beforeLabel}</span>
-      <span className="compare-tag right">{afterLabel}</span>
-    </div>
   )
 }
 

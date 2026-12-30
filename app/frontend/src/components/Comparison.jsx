@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../services/api'
-import { defaultParams, flatAlgorithms, formatParams } from '../services/params'
+import { carryImages, defaultParams, flatAlgorithms, missingImages } from '../services/params'
+import { ParameterFields } from './ParametersForm'
 import { Alert, Badge, Card, Empty, formatTime } from './ui.jsx'
 
 /**
  * Onglet « Comparaison » — applique un algorithme à plusieurs images
  * (8 maximum) et affiche les résultats côte à côte.
  */
-export default function Comparison({ images, groups, onError }) {
+export default function Comparison({ images, groups, onError, onImage }) {
   const [selectedIds, setSelectedIds] = useState(() => images.slice(0, 2).map((img) => img.id))
   const [algorithmId, setAlgorithmId] = useState('')
   const [params, setParams] = useState({})
@@ -28,7 +29,7 @@ export default function Comparison({ images, groups, onError }) {
   const selectAlgorithm = (id) => {
     setAlgorithmId(id)
     const next = algorithms.find((algo) => algo.id === id)
-    setParams(defaultParams(next))
+    setParams(carryImages(next, algorithm, params))
     setResult(null)
   }
 
@@ -90,7 +91,8 @@ export default function Comparison({ images, groups, onError }) {
         <button
           className="btn btn-primary"
           onClick={run}
-          disabled={running || !algorithmId || selectedIds.length === 0}
+          disabled={running || !algorithmId || selectedIds.length === 0
+            || missingImages(algorithm, params).length > 0}
         >
           {running ? <><span className="spinner" /> Exécution…</> : '▶ Comparer'}
         </button>
@@ -111,12 +113,17 @@ export default function Comparison({ images, groups, onError }) {
               ))}
             </select>
           </div>
-          {algorithm && Object.keys(params).length > 0 && (
-            <div className="row small muted">
-              <span>Paramètres :</span>
-              <span className="mono">{formatParams(params)}</span>
-              <span className="muted">— modifiables dans l'onglet Banc de test</span>
-            </div>
+          {algorithm && (
+            <ParameterFields
+              idPrefix="compare"
+              schema={algorithm.params}
+              params={params}
+              onChange={setParams}
+              images={images}
+              onImage={onImage}
+              onError={onError}
+              disabled={running}
+            />
           )}
           {error && <Alert kind="error" title="Comparaison impossible">{error.message}</Alert>}
         </div>
@@ -148,6 +155,7 @@ function CompareRun({ run }) {
     return (
       <div className="compare-run">
         <Badge kind="err">échec</Badge>
+        <span className="compare-run-name"> {run.filename}</span>
         <p className="small text-err" style={{ margin: '6px 0 0' }}>{run.error}</p>
       </div>
     )

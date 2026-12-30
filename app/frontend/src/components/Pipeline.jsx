@@ -1,16 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../services/api'
-import { defaultParams, flatAlgorithms, formatParams } from '../services/params'
+import { defaultParams, flatAlgorithms, formatParams, imageIds, missingImages } from '../services/params'
+import { ParameterFields } from './ParametersForm'
 import { Alert, Badge, Card, Empty, Spinner, formatTime } from './ui.jsx'
 
 /**
  * Onglet « Pipeline » — enchaînement d'algorithmes sur une image.
- * Chaque étape utilise les paramètres par défaut du manifeste (éditables
- * dans le banc de test) ; l'exécution est entièrement réalisée côté backend.
+ * Les paramètres se règlent étape par étape ; une étape à deux images peut
+ * reprendre l'image de départ (ex. image − image lissée).
  */
-export default function Pipeline({ image, groups, onError, onUseAsInput }) {
+export default function Pipeline({ image, images, groups, onError, onImage, onUseAsInput }) {
   const algorithms = useMemo(() => flatAlgorithms(groups), [groups])
   const [steps, setSteps] = useState([])
+  const [editing, setEditing] = useState(null)
   const [algorithmId, setAlgorithmId] = useState('')
   const [running, setRunning] = useState(false)
   const [error, setError] = useState(null)
@@ -41,17 +43,27 @@ export default function Pipeline({ image, groups, onError, onUseAsInput }) {
   const addStep = () => {
     const algo = algorithms.find((item) => item.id === algorithmId)
     if (!algo) return
-    setSteps((current) => [
-      ...current,
-      { algorithm_id: algo.id, label: algo.label, params: defaultParams(algo) },
-    ])
+    const step = { algorithm_id: algo.id, label: algo.label, params: defaultParams(algo) }
+    if (missingImages(algo, step.params).length > 0) setEditing(steps.length)
+    setSteps((current) => [...current, step])
   }
 
+  const updateParams = (index, params) => {
+    setSteps((current) => current.map((step, position) => (
+      position === index ? { ...step, params } : step
+    )))
+  }
+
+  const schemaOf = (step) => algorithms.find((algo) => algo.id === step.algorithm_id)
+  const incomplete = steps.some((step) => missingImages(schemaOf(step), step.params).length > 0)
+
   const removeStep = (index) => {
+    setEditing(null)
     setSteps((current) => current.filter((_, position) => position !== index))
   }
 
   const moveStep = (index, delta) => {
+    setEditing(null)
     setSteps((current) => {
       const next = [...current]
       const target = index + delta
@@ -101,6 +113,7 @@ export default function Pipeline({ image, groups, onError, onUseAsInput }) {
   }
 
   const useSaved = (pipeline) => {
+    setEditing(null)
     setSteps((pipeline.steps || []).map((step) => {
       const algo = algorithms.find((item) => item.id === step.algorithm_id)
       return {
@@ -130,8 +143,8 @@ export default function Pipeline({ image, groups, onError, onUseAsInput }) {
           <button
             className="btn btn-primary"
             onClick={run}
-            disabled={running || !image || steps.length === 0}
-            title={!image ? 'Importez d\'abord une image' : ''}
+            disabled={running || !image || steps.length === 0 || incomplete}
+            title={incomplete ? 'Choisissez les images manquantes dans les étapes' : ''}
           >
             {running ? <><span className="spinner" /> Exécution…</> : '▶ Exécuter le pipeline'}
           </button>
@@ -180,10 +193,24 @@ export default function Pipeline({ image, groups, onError, onUseAsInput }) {
                     <div>
                       <div className="step-name">{step.label}</div>
                       <div className="step-params">
-                        {step.algorithm_id} · {formatParams(step.params)}
+                        {summarize(schemaOf(step), step.params, images)}
                       </div>
+                      {missingImages(schemaOf(step), step.params).length > 0 && (
+                        <div className="small text-warn">
+                          À choisir : {missingImages(schemaOf(step), step.params).join(', ')}
+                        </div>
+                      )}
                     </div>
                     <div className="row" style={{ gap: 4 }}>
+                      {schemaOf(step)?.params?.length > 0 && (
+                        <button
+                          className="btn btn-sm"
+                          aria-expanded={editing === index}
+                          onClick={() => setEditing(editing === index ? null : index)}
+                        >
+                          {editing === index ? 'Fermer' : 'Régler'}
+                        </button>
+                      )}
                       <button
                         className="btn btn-ghost btn-sm"
                         onClick={() => moveStep(index, -1)}
@@ -208,6 +235,21 @@ export default function Pipeline({ image, groups, onError, onUseAsInput }) {
                         ✕
                       </button>
                     </div>
+                    {editing === index && (
+                      <div className="step-editor stack">
+                        <ParameterFields
+                          idPrefix={`step-${index}`}
+                          schema={schemaOf(step)?.params}
+                          params={step.params}
+                          onChange={(params) => updateParams(index, params)}
+                          images={images}
+                          onImage={onImage}
+                          onError={onError}
+                          disabled={running}
+                          allowPipelineInput
+                        />
+                      </div>
+                    )}
                   </div>
                   {index < steps.length - 1 && <div className="pipeline-arrow">▼</div>}
                 </React.Fragment>
@@ -229,7 +271,7 @@ export default function Pipeline({ image, groups, onError, onUseAsInput }) {
             <button
               className="btn"
               onClick={savePipeline}
-              disabled={busy || !name.trim() || steps.length === 0}
+              disabled={busy || !name.trim() || steps.length === 0 || incomplete}
             >
               💾 Enregistrer
             </button>
@@ -304,4 +346,18 @@ export default function Pipeline({ image, groups, onError, onUseAsInput }) {
       )}
     </div>
   )
+}
+
+/** Paramètres d'une étape, avec les noms de fichiers à la place des identifiants. */
+function summarize(algorithm, params, images) {
+  const names = new Map(images.map((image) => [image.id, image.filename]))
+  names.set('@input', 'image de départ')
+  const shown = {}
+  for (const param of algorithm?.params || []) {
+    const value = params[param.name]
+    shown[param.name] = param.type.startsWith('image')
+      ? imageIds(value).map((id) => names.get(id) || id).join(', ') || '…'
+      : value
+  }
+  return `${algorithm?.id || 'algorithme absent'} · ${formatParams(shown)}`
 }

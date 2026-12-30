@@ -78,6 +78,9 @@ export const api = {
     return request('/images/upload', { method: 'POST', body: form })
   },
   deleteImage: (id) => request(`/images/${id}`, { method: 'DELETE' }),
+  samples: () => request('/samples'),
+  importSample: (path) =>
+    request('/samples/import', { method: 'POST', body: JSON.stringify({ path }) }),
   imagePreviewUrl: (id) => `${API_BASE}/images/${id}/preview`,
   imageDownloadUrl: (id) => `${API_BASE}/images/${id}/download`,
   imageOriginalUrl: (id) => `${API_BASE}/images/${id}/original`,
@@ -96,6 +99,11 @@ export const api = {
 
   resultUrl: (runId, filename) => `${API_BASE}/results/${runId}/${filename}`,
   resultZipUrl: (runId) => `${API_BASE}/results/${runId}/download.zip`,
+
+  // -------------------------------------------------------------------- lots
+  lots: () => request('/lots'),
+  runLot: (lot, action) =>
+    request(`/lots/${lot.toLowerCase()}/${action}`, { method: 'POST' }),
 
   // --------------------------------------------------------------- historique
   history: (limit = 30, offset = 0) => request(`/history?limit=${limit}&offset=${offset}`),

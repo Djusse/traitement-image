@@ -22,6 +22,42 @@ export function defaultParams(algorithm) {
   return result
 }
 
+/** Identifiants d'images contenus dans une valeur de paramètre. */
+export function imageIds(value) {
+  if (Array.isArray(value)) return value
+  return String(value || '').split(',').filter(Boolean)
+}
+
+const isImageParam = (param) => param.type === 'image' || param.type === 'image_list'
+
+/** Libellés des images obligatoires qui restent à choisir. */
+export function missingImages(algorithm, params) {
+  return (algorithm?.params || [])
+    .filter((param) => isImageParam(param) && imageIds(params?.[param.name]).length === 0)
+    .map((param) => param.label || param.name)
+}
+
+/** Images passées en paramètre : `[{ id, label }]`. */
+export function referencedImages(algorithm, params) {
+  return (algorithm?.params || []).filter(isImageParam).flatMap((param) =>
+    imageIds(params?.[param.name]).map((id) => ({ id, label: param.label || param.name })))
+}
+
+/**
+ * Passe d'un algorithme à l'autre en gardant les images déjà choisies
+ * (pratique pour essayer ET, OU, XOR… sur le même couple d'images).
+ */
+export function carryImages(next, previous, params) {
+  const result = defaultParams(next)
+  const known = new Map((previous?.params || []).map((param) => [param.name, param]))
+  for (const param of next?.params || []) {
+    if (isImageParam(param) && known.get(param.name)?.type === param.type && params[param.name]) {
+      result[param.name] = params[param.name]
+    }
+  }
+  return result
+}
+
 /** Résumé lisible : `bits=4, factor=2` (ou `—`). */
 export function formatParams(params) {
   const entries = Object.entries(params || {})

@@ -1,20 +1,26 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './services/api'
-import { defaultParams, findAlgorithm } from './services/params'
+import {
+  carryImages, defaultParams, findAlgorithm, referencedImages,
+} from './services/params'
 import AlgorithmSelector from './components/AlgorithmSelector'
 import Comparison from './components/Comparison'
 import History from './components/History'
 import ImageUploader from './components/ImageUploader'
+import Lots from './components/Lots'
 import ParametersForm from './components/ParametersForm'
 import Pipeline from './components/Pipeline'
 import ResultViewer from './components/ResultViewer'
 import { Alert, Badge, Spinner, formatTime } from './components/ui.jsx'
+
+const RECENT_IMAGES = 60
 
 const TABS = [
   { id: 'bench', label: 'Banc de test', icon: '🧪' },
   { id: 'compare', label: 'Comparaison', icon: '🆚' },
   { id: 'pipeline', label: 'Pipeline', icon: '🔗' },
   { id: 'history', label: 'Historique', icon: '🗒️' },
+  { id: 'lots', label: 'Lots', icon: '✅' },
 ]
 
 export default function App() {
@@ -61,7 +67,7 @@ export default function App() {
 
   const loadImages = useCallback(async () => {
     try {
-      const data = await api.images(24)
+      const data = await api.images(RECENT_IMAGES)
       setImages(data.images || [])
     } catch {
       /* la liste des images récentes est optionnelle */
@@ -85,19 +91,24 @@ export default function App() {
 
   const selectAlgorithm = useCallback((algo) => {
     setAlgorithmId(algo.id)
-    setParams(defaultParams(algo))
+    setParams((current) => carryImages(algo, algorithm, current))
     setResult(null)
     setError(null)
+  }, [algorithm])
+
+  /** Ajoute une image à la liste sans changer l'image d'entrée. */
+  const rememberImage = useCallback((added) => {
+    setImages((current) => [
+      added,
+      ...current.filter((item) => item.id !== added.id),
+    ].slice(0, RECENT_IMAGES))
   }, [])
 
   const handleImage = useCallback((nextImage) => {
     setImage(nextImage)
     setError(null)
-    setImages((current) => [
-      nextImage,
-      ...current.filter((item) => item.id !== nextImage.id),
-    ].slice(0, 24))
-  }, [])
+    rememberImage(nextImage)
+  }, [rememberImage])
 
   const run = useCallback(async () => {
     if (!image || !algorithm) return
@@ -109,7 +120,7 @@ export default function App() {
         algorithmId: algorithm.id,
         params,
       })
-      setResult(data)
+      setResult({ ...data, references: referencedImages(algorithm, params) })
       setHistoryKey((key) => key + 1)
       notify(`${algorithm.label} exécuté en ${formatTime(data.execution_time_ms)}`)
     } catch (err) {
@@ -144,12 +155,31 @@ export default function App() {
     }
   }, [handleImage, handleError, notify])
 
+  /** Recharge une exécution de l'historique dans le banc de test. */
+  const rerun = useCallback(async (execution) => {
+    const algo = findAlgorithm(groups, execution.algorithm_id)
+    if (!algo) {
+      notify(`${execution.algorithm_label} n'est plus disponible`, 'error')
+      return
+    }
+    try {
+      const data = await api.image(execution.image_id)
+      handleImage(data.image)
+      setAlgorithmId(algo.id)
+      setParams({ ...defaultParams(algo), ...execution.params })
+      setResult(null)
+      setTab('bench')
+    } catch (err) {
+      handleError(err)
+    }
+  }, [groups, handleImage, handleError, notify])
+
   const refreshRegistry = useCallback(async () => {
     try {
       setBooting(true)
       await api.refreshRegistry()
       await loadCatalog()
-      notify('Registry rechargé')
+      notify('Liste des algorithmes actualisée')
     } catch (err) {
       handleError(err)
     } finally {
@@ -173,7 +203,7 @@ export default function App() {
           <div>
             <div className="brand-title">Traitement d'Image — Banc de test</div>
             <div className="brand-sub">
-              {availableCount} algorithmes · {groupCount} lot{groupCount > 1 ? 's' : ''} · contrat binaire
+              {availableCount} algorithmes dans {groupCount} lot{groupCount > 1 ? 's' : ''}
             </div>
           </div>
         </div>
@@ -195,8 +225,8 @@ export default function App() {
             <span className={`status-dot ${summary ? 'ok' : 'err'}`} />
             {summary ? 'API connectée' : 'hors ligne'}
           </Badge>
-          <button className="btn btn-ghost btn-sm" onClick={refreshRegistry} disabled={booting}>
-            ↻ Registry
+          <button className="btn btn-ghost btn-sm" onClick={refreshRegistry} disabled={booting} title="Relire les lots compilés">
+            ↻ Actualiser
           </button>
         </div>
       </header>
@@ -258,8 +288,11 @@ export default function App() {
             <ParametersForm
               algorithm={algorithm}
               image={image}
+              images={images}
               params={params}
               onChange={setParams}
+              onImage={rememberImage}
+              onError={handleError}
               onRun={run}
               onReset={resetParams}
               running={running}
@@ -288,13 +321,20 @@ export default function App() {
       ) : (
         <main className="app-main single">
           {tab === 'compare' && (
-            <Comparison images={images} groups={groups} onError={handleError} />
+            <Comparison
+              images={images}
+              groups={groups}
+              onError={handleError}
+              onImage={rememberImage}
+            />
           )}
           {tab === 'pipeline' && (
             <Pipeline
               image={image}
+              images={images}
               groups={groups}
               onError={handleError}
+              onImage={rememberImage}
               onUseAsInput={useAsInput}
             />
           )}
@@ -302,8 +342,12 @@ export default function App() {
             <History
               onError={handleError}
               onUseAsInput={useAsInput}
+              onRerun={rerun}
               refreshKey={historyKey}
             />
+          )}
+          {tab === 'lots' && (
+            <Lots onError={handleError} onCatalogChange={loadCatalog} />
           )}
         </main>
       )}
