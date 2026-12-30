@@ -238,6 +238,29 @@
         }
       ],
       "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "average",
+      "label": "Moyenne de N images",
+      "chapter": 2,
+      "summary": "Moyenne pixel à pixel de plusieurs prises d'une même scène. Le bruit diminue à mesure que le nombre d'images augmente.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image moyennée"
+        }
+      ],
+      "params": [
+        {
+          "name": "refs",
+          "label": "Images à moyenner",
+          "type": "image_list"
+        }
+      ],
+      "notes": "L'image d'entrée est toujours comptée, une seule fois si la liste la cite déjà. Toutes les images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
     }
   ]
 }

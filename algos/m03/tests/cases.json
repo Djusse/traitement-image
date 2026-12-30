@@ -287,5 +287,41 @@
       "result.ppm": "tests/expected/blend_color_0.7.ppm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "average — 4 prises bruitées",
+    "algo": "average",
+    "input": "tests/images/noisy_1.pgm",
+    "params": {
+      "refs": "tests/images/noisy_1.pgm,tests/images/noisy_2.pgm,tests/images/noisy_3.pgm,tests/images/noisy_4.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/average_noisy4.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "average — entrée absente de la liste (même résultat)",
+    "algo": "average",
+    "input": "tests/images/noisy_1.pgm",
+    "params": {
+      "refs": "tests/images/noisy_2.pgm,tests/images/noisy_3.pgm,tests/images/noisy_4.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/average_noisy4.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "average — couleur",
+    "algo": "average",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "refs": "tests/images/color_a.ppm,tests/images/color_b.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/average_color.ppm"
+    },
+    "tolerance": 0
   }
 ]

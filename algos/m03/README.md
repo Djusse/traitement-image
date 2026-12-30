@@ -2,7 +2,7 @@
 
 **Responsable** : Delta  
 **Langage** : C (C11, libc et libm uniquement)  
-**Statut** : En cours (8/9 obligatoires)
+**Statut** : Prêt pour intégration (9/9 obligatoires)
 
 Opérations ponctuelles du chapitre 2 (§2.3 de la synthèse du cours) entre
 l'image d'entrée `a` (`--in`) et une ou plusieurs autres images.
@@ -19,7 +19,7 @@ l'image d'entrée `a` (`--in`) et une ou plusieurs autres images.
 | `sub` | O | `max(a − b, 0)`, ou `\|a − b\|` si `absolute=true` | `ref`, `absolute` (false) | ✅ |
 | `mul` | O | `min(a · ratio, 255)` | `ratio` (1.5, de 0 à 8) | ✅ |
 | `blend` | O | `α·a + (1 − α)·b` | `ref`, `alpha` (0.5, de 0 à 1) | ✅ |
-| `average` | O | `(1/N)·Σ Iₖ`, réduit le bruit | `refs` (liste d'images) | ❌ |
+| `average` | O | `(1/N)·Σ Iₖ`, réduit le bruit | `refs` (liste d'images) | ✅ |
 
 **Légende** : O = Obligatoire, ✅ = Terminé et testé, ❌ = Pas commencé
 
