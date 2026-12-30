@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "group": "M03",
+  "owner": "Delta",
+  "binary": "traitimg-m03",
+  "language": "c",
+  "algorithms": [
+    {
+      "id": "logic_not",
+      "label": "NON logique (complément)",
+      "chapter": 2,
+      "summary": "Inverse un masque binaire : les pixels ≥ seuil deviennent noirs, les autres deviennent blancs.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Masque complémentaire"
+        }
+      ],
+      "params": [
+        {
+          "name": "threshold",
+          "label": "Seuil de binarisation",
+          "type": "int",
+          "default": 128,
+          "min": 0,
+          "max": 255,
+          "step": 1
+        }
+      ],
+      "notes": "Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    }
+  ]
+}

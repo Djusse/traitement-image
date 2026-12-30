@@ -1,0 +1,34 @@
+[
+  {
+    "name": "logic_not — masque gris",
+    "algo": "logic_not",
+    "input": "tests/images/mask_a.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/logic_not_mask.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_not — scène, seuil 100",
+    "algo": "logic_not",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "threshold": 100
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_not_scene_t100.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_not — couleur",
+    "algo": "logic_not",
+    "input": "tests/images/color_a.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/logic_not_color.ppm"
+    },
+    "tolerance": 0
+  }
+]
