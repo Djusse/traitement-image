@@ -4,7 +4,7 @@
 Lancement (développement) :
     cd app/backend
     ./venv/bin/python app.py
-    # ou : FLASK_APP=app.py ./venv/bin/flask run --port 5000
+    # ou : ./venv/bin/flask --app app run --port 5000
 
 Lancement (production légère, sert aussi le build React) :
     cd app/frontend && npm run build
@@ -17,6 +17,7 @@ import argparse
 import logging
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 # Permet `python app.py` depuis app/backend sans package installé
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -29,6 +30,7 @@ from models.database import Database
 from services.converter import ImageConverter
 from services.errors import ApiError
 from services.executor import BinaryExecutor
+from services.lots import LotService, scan_registry
 from services.registry import RegistryService
 from utils.logger import setup_logging
 
@@ -44,6 +46,7 @@ class AppContext:
         self.db = Database(Config.DATABASE_PATH)
         self.converter = ImageConverter()
         self.executor = BinaryExecutor(self.converter)
+        self.lots = LotService()
 
 
 def create_app(serve_frontend: bool = False) -> Flask:
@@ -56,10 +59,23 @@ def create_app(serve_frontend: bool = False) -> Flask:
 
     CORS(app, resources={r"/api/*": {"origins": Config.CORS_ORIGINS}})
 
-    from api import algorithms, execute, history, images, pipeline, results
+    from api import algorithms, execute, history, images, lots, pipeline, results
 
-    for module in (algorithms, images, execute, results, history, pipeline):
+    for module in (algorithms, images, execute, results, history, pipeline, lots):
         app.register_blueprint(module.bp, url_prefix="/api")
+
+    @app.before_request
+    def reject_foreign_origin():
+        """Une page web tierce ne doit pas pouvoir piloter l'application locale."""
+        origin = request.headers.get("Origin")
+        if request.method in ("GET", "HEAD", "OPTIONS") or not origin:
+            return None
+        allowed = Config.CORS_ORIGINS
+        host = urlsplit(origin).hostname
+        if (host in ("localhost", "127.0.0.1") or urlsplit(origin).netloc == request.host
+                or "*" in allowed or origin in allowed):
+            return None
+        raise ApiError(f"origine refusée : {origin}", status=403, code="forbidden_origin")
 
     # ------------------------------------------------------------------ errors
 
@@ -123,6 +139,10 @@ def create_app(serve_frontend: bool = False) -> Flask:
                 "POST /api/execute/batch",
                 "GET  /api/results/<run>/<file>",
                 "GET  /api/results/<run>/download.zip",
+                "GET  /api/samples",
+                "POST /api/samples/import",
+                "GET  /api/lots",
+                "POST /api/lots/<lot>/<build|tests|validate>",
                 "GET  /api/history",
                 "GET  /api/history/<id>",
                 "GET  /api/stats",
@@ -164,9 +184,6 @@ def create_app(serve_frontend: bool = False) -> Flask:
     return app
 
 
-app = create_app(serve_frontend=False)
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Backend Flask de l'interface web")
     parser.add_argument("--serve-frontend", action="store_true",
@@ -176,6 +193,7 @@ def main() -> None:
     parser.add_argument("--debug", action="store_true", default=Config.DEBUG)
     args = parser.parse_args()
 
+    scan_registry()  # prend en compte les lots compilés depuis le dernier lancement
     flask_app = create_app(serve_frontend=args.serve_frontend)
     logger.info("API prête : http://%s:%d/api  (registry=%s)",
                 args.host, args.port, Config.REGISTRY_PATH)

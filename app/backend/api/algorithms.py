@@ -5,6 +5,7 @@ from __future__ import annotations
 from flask import Blueprint, current_app, jsonify, request
 
 from services.errors import ApiError
+from services.lots import scan_registry
 
 bp = Blueprint("algorithms", __name__)
 
@@ -67,8 +68,9 @@ def registry_info():
 
 @bp.post("/registry/refresh")
 def refresh_registry():
-    """Relit registry.json après un `python3 tools/scan.py`."""
+    """Régénère registry.json (`tools/scan.py`) puis le recharge."""
     registry = current_app.extensions["traitimg"].registry
-    data = registry.reload()
-    return jsonify({"status": "ok", "summary": registry.summary(),
+    complete, log = scan_registry()
+    data = registry.reload(force=True)
+    return jsonify({"status": "ok" if complete else "partial", "log": log, "summary": registry.summary(),
                     "groups": len(data.get("groups", []))})

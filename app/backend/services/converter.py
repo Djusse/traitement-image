@@ -178,6 +178,34 @@ def write_pnm(image: PnmImage, path: Path) -> Path:
     return path
 
 
+def needs_ascii_copy(path: Path) -> bool:
+    """Vrai si le `imgio.c` de référence ne saurait pas relire ce P5/P6.
+
+    Il saute *tous* les blancs (et commentaires `#`) après maxval, y compris
+    ceux qui sont en réalité les premiers pixels.
+    """
+    with Path(path).open("rb") as handle:
+        raw = handle.read(1024)
+    if raw[:2] not in (b"P5", b"P6"):
+        return False
+    pos = 2
+    for index, (_, pos) in enumerate(_tokens(raw, start=2)):
+        if index == 2:
+            break
+    start = _skip_separator(raw, pos)
+    return raw[start:start + 1] in (b"\t", b"\n", b"\r", b" ", b"#")
+
+
+def write_pnm_ascii(image: PnmImage, path: Path) -> Path:
+    """Écrit une image 8 bits en P2 (gris) ou P3 (couleur)."""
+    magic = "P2" if image.channels == 1 else "P3"
+    rows = image.data.reshape(image.height, -1).tolist()
+    body = "\n".join(" ".join(map(str, row)) for row in rows)
+    Path(path).write_text(f"{magic}\n{image.width} {image.height}\n255\n{body}\n",
+                          encoding="ascii")
+    return Path(path)
+
+
 # ----------------------------------------------------------------------- service
 
 class ImageConverter:

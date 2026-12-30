@@ -2,7 +2,9 @@
 
 Un pipeline est une liste d'étapes `{"algorithm_id": ..., "params": {...}}`.
 Le backend exécute les étapes dans l'ordre ; chaque sortie image devient
-l'entrée de l'étape suivante. Les pipelines sont persistés en SQLite.
+l'entrée de l'étape suivante. Une étape à deux images peut prendre l'image de
+départ comme seconde image avec la valeur `@input` (ex. image − image lissée).
+Les pipelines sont persistés en SQLite.
 """
 
 from __future__ import annotations
@@ -12,10 +14,11 @@ from pathlib import Path
 from flask import Blueprint, current_app, jsonify, request
 
 from config import Config
+from services import runner
 from services.errors import ApiError, ExecutionError, NotFoundError, ValidationError
 from services.executor import ExecutorError
-from services.validator import normalize_params, validate_params
-from utils.filemanager import read_json_file, remove_tree
+from services.validator import validate_params
+from utils.filemanager import remove_tree
 
 bp = Blueprint("pipeline", __name__)
 
@@ -24,7 +27,7 @@ def _services():
     return current_app.extensions["traitimg"]
 
 
-def _validate_pipeline(steps, registry) -> list[str]:
+def _validate_pipeline(steps, registry, resolve) -> list[str]:
     errors: list[str] = []
     if not isinstance(steps, list) or not steps:
         return ["un pipeline doit contenir au moins une étape"]
@@ -41,7 +44,8 @@ def _validate_pipeline(steps, registry) -> list[str]:
             continue
         errors.extend(
             f"étape {index} : {error}"
-            for error in validate_params(step.get("params") or {}, algo.get("params") or [])
+            for error in validate_params(
+                step.get("params") or {}, algo.get("params") or [], resolve)
         )
         # Seules les étapes produisant une image peuvent être chaînées
         if index < len(steps) and not any(
@@ -82,7 +86,9 @@ def create_pipeline():
         raise ApiError("`name` est requis", status=400, code="missing_name")
     steps = payload.get("steps") or []
 
-    errors = _validate_pipeline(steps, services.registry)
+    # L'image de départ n'est connue qu'à l'exécution : `@input` est accepté tel quel.
+    resolve = runner.image_resolver(services, pipeline_input=Path())
+    errors = _validate_pipeline(steps, services.registry, resolve)
     if errors:
         raise ValidationError(errors)
 
@@ -123,22 +129,23 @@ def run_pipeline():
             raise NotFoundError(f"pipeline inconnu : {pipeline_id}")
         steps = pipeline["steps"]
 
-    errors = _validate_pipeline(steps, services.registry)
+    current_input = Path(image["pgm_path"])
+    resolve = runner.image_resolver(services, pipeline_input=current_input)
+    errors = _validate_pipeline(steps, services.registry, resolve)
     if errors:
         raise ValidationError(errors)
 
-    current_input = Path(image["pgm_path"])
     runs: list[dict] = []
 
     for index, step in enumerate(steps, start=1):
         algo = services.registry.get_algorithm(step["algorithm_id"])
-        normalized = normalize_params(step.get("params") or {}, algo.get("params") or [])
+        params = step.get("params") or {}
         try:
             result = services.executor.execute(
                 binary_path=services.registry.binary_path(algo["group"]),
                 algo_id=algo["id"],
                 input_path=current_input,
-                params=normalized,
+                params=runner.prepare_params(params, algo, resolve),
             )
         except ExecutorError as exc:
             if exc.run_id:
@@ -156,20 +163,10 @@ def run_pipeline():
             "algorithm_id": algo["id"],
             "label": algo.get("label", algo["id"]),
             "group": algo.get("group", ""),
-            "params": normalized,
+            "params": runner.readable_params(services, params),
             "run_id": result.run_id,
             "execution_time_ms": round(result.execution_time_ms, 2),
-            "outputs": [
-                {
-                    **output,
-                    "download_url": f"/api/results/{result.run_id}/{output['filename']}",
-                }
-                for output in result.outputs
-            ],
-            "json": [
-                read_json_file(Path(o["path"]))[0]
-                for o in result.outputs if o.get("type") == "json"
-            ],
+            "outputs": runner.describe_outputs(algo, result),
         })
 
         if index < len(steps):
@@ -180,12 +177,7 @@ def run_pipeline():
                     code="pipeline_no_image",
                 )
             # La première sortie image alimente l'étape suivante
-            pnm = Path(images[0]["path"])
-            if pnm.suffix.lower() == ".png":
-                next_input = Config.WORKDIR / f"{result.run_id}_chain.pgm"
-                services.converter.to_pgm_ppm(pnm, next_input)
-                pnm = next_input
-            current_input = pnm
+            current_input = Path(images[0]["path"])
 
     return jsonify({
         "status": "ok",

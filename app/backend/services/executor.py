@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import json
 import logging
+import shutil
 import subprocess
+import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from config import Config
-from services.converter import ImageConverter
+from services.converter import ImageConverter, needs_ascii_copy, read_pnm, write_pnm_ascii
 from utils.filemanager import new_id, remove_tree
 
 logger = logging.getLogger("traitimg.executor")
@@ -66,7 +69,7 @@ class BinaryExecutor:
         binary_path: Path,
         algo_id: str,
         input_path: Path,
-        params: dict[str, str] | None = None,
+        params: dict[str, Any] | None = None,
         timeout: float | None = None,
         run_id: str | None = None,
     ) -> ExecutionResult:
@@ -84,15 +87,47 @@ class BinaryExecutor:
         work_dir = Config.WORKDIR / run_id
         work_dir.mkdir(parents=True, exist_ok=True)
 
-        command = [
-            str(binary_path),
-            algo_id,
-            "--in", str(input_path),
-            "--out", str(work_dir),
-        ]
-        for name, value in (params or {}).items():
-            command.extend(["--param", f"{name}={value}"])
+        # Copies de compatibilité éventuelles, hors du dossier de sortie
+        copies_dir = Path(tempfile.mkdtemp(prefix=f"{run_id}_in_", dir=Config.WORKDIR))
+        try:
+            command = self._build_command(
+                binary_path, algo_id, input_path, work_dir, params or {}, copies_dir
+            )
+            return self._run(command, binary_path, algo_id, run_id, work_dir, timeout)
+        finally:
+            shutil.rmtree(copies_dir, ignore_errors=True)
 
+    @staticmethod
+    def _build_command(binary_path: Path, algo_id: str, input_path: Path, work_dir: Path,
+                       params: dict[str, Any], copies_dir: Path) -> list[str]:
+        """Ligne de commande du contrat (§3.2). Les `Path` sont des images."""
+        copies: dict[Path, Path] = {}
+
+        def readable(path: Path) -> str:
+            # Le `imgio.c` de référence saute tous les blancs après l'en-tête et
+            # refuse donc une image binaire dont le premier pixel vaut 9, 10, 13,
+            # 32 ou 35. On lui en donne une copie ASCII, que le contrat accepte.
+            # Une même image donne toujours la même copie : `average` reconnaît
+            # ainsi l'entrée parmi ses références.
+            if path not in copies:
+                copies[path] = path
+                if needs_ascii_copy(path):
+                    copies[path] = copies_dir / f"{len(copies)}_{path.name}"
+                    write_pnm_ascii(read_pnm(path), copies[path])
+            return str(copies[path])
+
+        command = [str(binary_path), algo_id,
+                   "--in", readable(input_path), "--out", str(work_dir)]
+        for name, value in params.items():
+            if isinstance(value, Path):
+                value = readable(value)
+            elif isinstance(value, list):
+                value = ",".join(readable(path) for path in value)
+            command.extend(["--param", f"{name}={value}"])
+        return command
+
+    def _run(self, command: list[str], binary_path: Path, algo_id: str, run_id: str,
+             work_dir: Path, timeout: float | None) -> ExecutionResult:
         started = time.perf_counter()
         try:
             proc = subprocess.run(
@@ -109,14 +144,14 @@ class BinaryExecutor:
                 },
             )
         except subprocess.TimeoutExpired:
-            elapsed = (time.perf_counter() - started) * 1000
             raise ExecutorError(
                 f"délai de {Config.EXECUTION_TIMEOUT}s dépassé pour `{algo_id}`",
                 code=5,
                 run_id=run_id,
             ) from None
         except OSError as exc:
-            raise ExecutorError(f"exécution impossible : {exc}", code=5) from exc
+            raise ExecutorError(f"exécution impossible : {exc}", code=5,
+                                run_id=run_id) from exc
 
         elapsed = (time.perf_counter() - started) * 1000
         logger.info("run %s : %s → code %d (%.1f ms)",
