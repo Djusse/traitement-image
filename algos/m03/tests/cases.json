@@ -37,6 +37,43 @@
     "tolerance": 0
   },
   {
+    "name": "logic_or — masques gris",
+    "algo": "logic_or",
+    "input": "tests/images/mask_a.pgm",
+    "params": {
+      "ref": "tests/images/mask_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_or_masks.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_or — scènes, seuil 100",
+    "algo": "logic_or",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm",
+      "threshold": 100
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_or_scenes_t100.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_or — couleur",
+    "algo": "logic_or",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/logic_or_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
     "name": "logic_not — masque gris",
     "algo": "logic_not",
     "input": "tests/images/mask_a.pgm",

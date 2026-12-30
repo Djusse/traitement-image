@@ -14,10 +14,12 @@
 #include "manifest_gen.h"
 
 extern const Algo ALGO_LOGIC_AND;
+extern const Algo ALGO_LOGIC_OR;
 extern const Algo ALGO_LOGIC_NOT;
 
 static const Algo *const ALGOS[] = {
     &ALGO_LOGIC_AND,
+    &ALGO_LOGIC_OR,
     &ALGO_LOGIC_NOT,
 };
 #define N_ALGOS (sizeof ALGOS / sizeof ALGOS[0])
