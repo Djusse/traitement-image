@@ -9,8 +9,10 @@
   (contours renforcés).
 - tests/images/color.ppm : 128×128, couleur.
 
-Le pixel (0,0) n'est jamais un caractère « blanc » (9, 10, 13, 32) ni '#' (35),
-pour ne pas tomber sur le défaut de lecture P5/P6 de imgio.c.
+Le pixel (0,0) n'est jamais un caractère « blanc » (9, 10, 13, 32) ni '#' (35) :
+les images ont été créées avant la correction de imgio.c (M01, 302048e), qui
+rejetait alors ces valeurs. Cette contrainte n'est plus nécessaire mais elle
+est gardée pour que les images restent identiques.
 Ce script sert seulement à fabriquer les fichiers : il n'est pas livré dans
 le binaire.
 """

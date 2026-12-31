@@ -88,9 +88,6 @@ bin/traitimg-m05 emboss --in tests/images/gray.pgm --out /tmp/out
 
 ## ⚠️ Limitations connues
 
-- `src/imgio.c` (copie non modifiable de `shared/imgio/`) saute tous les
-  blancs après l'en-tête P5/P6 : une image dont le premier pixel vaut 9, 10,
-  13, 32 ou 35 est mal lue (code 3). Signalé à M01.
 - `convolve` : `ksize` impair entre 1 et 15 ; le noyau doit contenir
   exactement `ksize²` nombres (point décimal). Pas de décalage +128 : les
   résultats négatifs (noyaux dérivateurs) deviennent 0.
@@ -128,3 +125,4 @@ bin/traitimg-m05 emboss --in tests/images/gray.pgm --out /tmp/out
 | 2026-12-30 | `gaussian_separable` : gaussien en deux passes 1D (1×k puis k×1, intermédiaire en double) |
 | 2026-12-30 | `sharpen` : accentuation par masque flou, tout en double (+ `gaussian_separable_plane`) |
 | 2026-12-30 | `emboss` (bonus) : noyau de relief du cahier + décalage 128 |
+| 2026-12-31 | `src/imgio.c` : recopie de la version corrigée de `shared/imgio` (M01, 302048e) : un premier pixel valant 9, 10, 13, 32 ou 35 est désormais lu correctement ; selftest de non-régression |
