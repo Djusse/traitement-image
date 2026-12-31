@@ -43,7 +43,12 @@ class Config:
     PORT = int(os.environ.get("TRAITIMG_PORT", "5000"))
     DEBUG = os.environ.get("TRAITIMG_DEBUG", "0") == "1"
     SECRET_KEY = os.environ.get("SECRET_KEY") or "traitimg-dev-secret-change-me"
-    CORS_ORIGINS = os.environ.get("TRAITIMG_CORS", "*")
+    # Origines autorisées, séparées par des virgules (`*` : toutes)
+    CORS_ORIGINS = [
+        origin.strip() for origin in os.environ.get(
+            "TRAITIMG_CORS", "http://localhost:3000,http://127.0.0.1:3000"
+        ).split(",") if origin.strip()
+    ]
 
     @classmethod
     def ensure_dirs(cls) -> None:

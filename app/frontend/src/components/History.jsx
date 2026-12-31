@@ -16,7 +16,7 @@ import {
 const PAGE_SIZE = 20
 
 /** Onglet « Historique » — table des exécutions persistées en SQLite. */
-export default function History({ onError, onUseAsInput, refreshKey = 0 }) {
+export default function History({ onError, onUseAsInput, onRerun, refreshKey = 0 }) {
   const [items, setItems] = useState([])
   const [total, setTotal] = useState(0)
   const [offset, setOffset] = useState(0)
@@ -152,12 +152,14 @@ export default function History({ onError, onUseAsInput, refreshKey = 0 }) {
                     <tr key={item.id}>
                       <td>
                         <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
-                          <img
-                            className="history-thumb"
-                            src={item.input_preview_url}
-                            alt="entrée"
-                            loading="lazy"
-                          />
+                          {item.input_preview_url && (
+                            <img
+                              className="history-thumb"
+                              src={item.input_preview_url}
+                              alt="entrée"
+                              loading="lazy"
+                            />
+                          )}
                           <span className="output-file" title={item.input_path}>
                             {shortPath(item.input_path)}
                           </span>
@@ -184,7 +186,7 @@ export default function History({ onError, onUseAsInput, refreshKey = 0 }) {
                         </div>
                       </td>
                       <td>
-                        <span className="output-file">{formatParams(item.params)}</span>
+                        <span className="output-file">{formatParams(item.readable_params)}</span>
                       </td>
                       <td className="num">{formatTime(item.execution_time_ms)}</td>
                       <td>
@@ -195,6 +197,15 @@ export default function History({ onError, onUseAsInput, refreshKey = 0 }) {
                       <td className="small muted">{formatDate(item.timestamp)}</td>
                       <td>
                         <div className="actions">
+                          {onRerun && item.image_id && (
+                            <button
+                              className="btn btn-sm"
+                              onClick={() => onRerun(item)}
+                              title="Recharger l'image, l'algorithme et les paramètres"
+                            >
+                              Reprendre
+                            </button>
+                          )}
                           <button
                             className="btn btn-ghost btn-sm"
                             onClick={() => openDetail(item.id)}
@@ -264,7 +275,7 @@ export default function History({ onError, onUseAsInput, refreshKey = 0 }) {
               ['lot', detail.algorithm_group],
               ['identifiant', detail.algorithm_id],
               ['statut', detail.status],
-              ['paramètres', formatParams(detail.params)],
+              ['paramètres', formatParams(detail.readable_params)],
               ['entrée', detail.input_path],
               ['dossier', detail.work_dir],
               ...(detail.error_message ? [['erreur', detail.error_message]] : []),

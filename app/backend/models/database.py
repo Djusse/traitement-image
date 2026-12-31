@@ -119,6 +119,15 @@ class Database:
             ).fetchall()
         return [dict(r) for r in rows]
 
+    def delete_image(self, image_id: str) -> None:
+        """Supprime une image ; ses exécutions restent dans l'historique."""
+        with self._lock:
+            self._conn.execute(
+                "UPDATE executions SET image_id = NULL WHERE image_id = ?", (image_id,)
+            )
+            self._conn.execute("DELETE FROM images WHERE id = ?", (image_id,))
+            self._conn.commit()
+
     # -------------------------------------------------------------- executions
 
     def add_execution(

@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../services/api'
 import { Alert, Card, formatBytes } from './ui.jsx'
 
@@ -56,6 +56,7 @@ export default function ImageUploader({ image, onImage, onError }) {
       <input
         ref={inputRef}
         type="file"
+        hidden
         accept={ACCEPT}
         onChange={handleInput}
         disabled={uploading}
@@ -109,11 +110,66 @@ export default function ImageUploader({ image, onImage, onError }) {
         </div>
       )}
 
+      <div className="sample-row">
+        <SampleSelect onImage={onImage} onError={onError} disabled={uploading} />
+      </div>
+
       {localError && (
         <div style={{ marginTop: 12 }}>
           <Alert kind="error" title="Import impossible">{localError}</Alert>
         </div>
       )}
     </Card>
+  )
+}
+
+let samplesRequest = null
+
+/** Import en un clic d'une image de test du dépôt (`tests/images` des lots). */
+export function SampleSelect({ onImage, onError, disabled }) {
+  const [samples, setSamples] = useState([])
+
+  useEffect(() => {
+    let alive = true
+    samplesRequest ||= api.samples()
+    samplesRequest
+      .then((data) => { if (alive) setSamples(data.samples || []) })
+      .catch(() => { samplesRequest = null })
+    return () => { alive = false }
+  }, [])
+
+  const sources = useMemo(() => {
+    const grouped = new Map()
+    for (const sample of samples) {
+      grouped.set(sample.source, [...(grouped.get(sample.source) || []), sample])
+    }
+    return [...grouped]
+  }, [samples])
+
+  const load = async (event) => {
+    try {
+      const data = await api.importSample(event.target.value)
+      onImage(data.image)
+    } catch (error) {
+      onError?.(error)
+    }
+  }
+
+  if (samples.length === 0) return null
+  return (
+    <select
+      className="select sample-select"
+      value=""
+      onChange={load}
+      disabled={disabled}
+      aria-label="Images d'exemple"
+    >
+      <option value="" disabled>Images d'exemple…</option>
+      {sources.map(([source, items]) => (
+        <optgroup key={source} label={source}>
+          {items.map((item) => <option key={item.path} value={item.path}>{item.name}</option>)}
+        </optgroup>
+      ))}
+    </select>
   )
 }

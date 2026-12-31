@@ -26,8 +26,8 @@ class RegistryService:
 
     # ------------------------------------------------------------------ chargement
 
-    def reload(self) -> dict[str, Any]:
-        """Relit le fichier (si modifié) et reconstruit l'index."""
+    def reload(self, force: bool = False) -> dict[str, Any]:
+        """Relit le fichier (si modifié, ou si `force`) et reconstruit l'index."""
         with self._lock:
             try:
                 mtime = self.path.stat().st_mtime
@@ -38,7 +38,7 @@ class RegistryService:
                 self._mtime = None
                 return self._data
 
-            if self._mtime == mtime and self._data.get("groups"):
+            if not force and self._mtime == mtime and self._data.get("groups"):
                 return self._data
 
             try:

@@ -7,6 +7,10 @@ target/
 *.so
 *.dylib
 
+# Cache Python
+__pycache__/
+*.pyc
+
 # Fichiers temporaires
 *.tmp
 *.swp
@@ -37,8 +41,6 @@ registry.json
 algos/*/tests/output/
 
 # Application web
-app/backend/__pycache__/
-app/backend/*.pyc
 app/backend/.env
 app/backend/venv/
 app/backend/env/

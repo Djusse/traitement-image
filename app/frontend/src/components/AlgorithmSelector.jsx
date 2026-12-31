@@ -8,11 +8,7 @@ import { Card, Empty } from './ui.jsx'
  */
 export default function AlgorithmSelector({ groups, selectedId, onSelect, imageChannels }) {
   const [query, setQuery] = useState('')
-  const [openGroups, setOpenGroups] = useState(() => {
-    const initial = {}
-    for (const group of groups || []) initial[group.id] = true
-    return initial
-  })
+  const [openGroups, setOpenGroups] = useState({})
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -29,8 +25,13 @@ export default function AlgorithmSelector({ groups, selectedId, onSelect, imageC
 
   const total = filtered.reduce((sum, group) => sum + group.algorithms.length, 0)
 
-  const toggle = (groupId) => {
-    setOpenGroups((current) => ({ ...current, [groupId]: !current[groupId] }))
+  // Une recherche déplie tout ; sinon seul le lot de l'algorithme choisi est
+  // ouvert, sauf si l'utilisateur en a décidé autrement.
+  const isGroupOpen = (group) => Boolean(query.trim()) || (openGroups[group.id]
+    ?? group.algorithms.some((algo) => algo.id === selectedId))
+
+  const toggle = (group) => {
+    setOpenGroups((current) => ({ ...current, [group.id]: !isGroupOpen(group) }))
   }
 
   const incompatible = (algo) => {
@@ -69,12 +70,12 @@ export default function AlgorithmSelector({ groups, selectedId, onSelect, imageC
 
         <div className="group-list">
           {filtered.map((group) => {
-            const isOpen = openGroups[group.id] ?? true
+            const isOpen = isGroupOpen(group)
             return (
               <div className="group-block" key={group.id}>
                 <button
                   className={`group-toggle${isOpen ? ' open' : ''}`}
-                  onClick={() => toggle(group.id)}
+                  onClick={() => toggle(group)}
                   aria-expanded={isOpen}
                 >
                   <span className={`group-badge${group.available ? '' : ' off'}`}>{group.id}</span>

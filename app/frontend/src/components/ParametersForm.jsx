@@ -1,4 +1,6 @@
 import React from 'react'
+import { missingImages } from '../services/params'
+import ImagePicker from './ImagePicker'
 import { Card } from './ui.jsx'
 
 /**
@@ -6,18 +8,21 @@ import { Card } from './ui.jsx'
  *
  * Types du contrat (§3.4) :
  *   int       → champ numérique borné (min/max/step), curseur si bornes serrées
- *   float     → champ numérique décimal
+ *   float     → champ numérique décimal, curseur si la plage est courte
  *   bool      → case à cocher
  *   enum      → liste déroulante
- *   image     → sélecteur de fichier (upload immédiat)
- *   image_list→ upload multiple
+ *   image     → choix parmi les images importées, ou import
+ *   image_list→ idem, plusieurs images
  *   string    → champ texte
  */
 export default function ParametersForm({
   algorithm,
   image,
+  images,
   params,
   onChange,
+  onImage,
+  onError,
   onRun,
   onReset,
   running,
@@ -33,7 +38,7 @@ export default function ParametersForm({
 
   const schema = algorithm.params || []
 
-  const set = (name, value) => onChange({ ...params, [name]: value })
+  const missing = missingImages(algorithm, params)
 
   return (
     <Card
@@ -52,8 +57,7 @@ export default function ParametersForm({
           <button
             className="btn btn-primary"
             onClick={onRun}
-            disabled={running || disabled}
-            title={!image ? 'Importez d\'abord une image' : ''}
+            disabled={running || disabled || !image || missing.length > 0}
           >
             {running ? <><span className="spinner" /> Exécution…</> : '▶ Exécuter'}
           </button>
@@ -63,33 +67,54 @@ export default function ParametersForm({
       <div className="stack">
         <div className="spread small">
           <span className="muted">{algorithm.summary}</span>
-          <span className="chip">classe {algorithm.chapter}</span>
+          <span className="chip">chapitre {algorithm.chapter}</span>
         </div>
 
         {schema.length === 0 && (
           <p className="muted small">Aucun paramètre — lancez directement l'exécution.</p>
         )}
 
-        {schema.map((param) => (
-          <ParameterField
-            key={param.name}
-            param={param}
-            value={params[param.name]}
-            onChange={(value) => set(param.name, value)}
-            disabled={running || disabled}
-          />
-        ))}
+        <ParameterFields
+          schema={schema}
+          params={params}
+          onChange={onChange}
+          images={images}
+          input={image}
+          onImage={onImage}
+          onError={onError}
+          disabled={running || disabled}
+        />
+
+        {algorithm.notes && <p className="muted small">{algorithm.notes}</p>}
 
         {!image && (
-          <p className="muted small">⚠️ Importez une image (étape 1) avant d'exécuter.</p>
+          <p className="text-warn small">Importez une image (étape 1) avant d'exécuter.</p>
+        )}
+        {image && missing.length > 0 && (
+          <p className="text-warn small">À choisir avant d'exécuter : {missing.join(', ')}.</p>
         )}
       </div>
     </Card>
   )
 }
 
-function ParameterField({ param, value, onChange, disabled }) {
-  const id = `param-${param.name}`
+/** Champs d'un schéma de paramètres, réutilisés par tous les onglets. */
+export function ParameterFields({ schema, params, onChange, idPrefix = 'param', ...shared }) {
+  return (schema || []).map((param) => (
+    <ParameterField
+      key={param.name}
+      id={`${idPrefix}-${param.name}`}
+      param={param}
+      value={params[param.name]}
+      onChange={(value) => onChange({ ...params, [param.name]: value })}
+      {...shared}
+    />
+  ))
+}
+
+function ParameterField({
+  id, param, value, onChange, disabled, images, input, onImage, onError, allowPipelineInput,
+}) {
   const label = (
     <label className="field-label" htmlFor={id}>
       <span>{param.label || param.name}</span>
@@ -98,11 +123,13 @@ function ParameterField({ param, value, onChange, disabled }) {
   )
 
   switch (param.type) {
-    case 'int': {
+    case 'int':
+    case 'float': {
       const min = param.min ?? undefined
       const max = param.max ?? undefined
-      const step = param.step ?? 1
-      const useSlider = min != null && max != null && (max - min) <= 40
+      const step = param.step ?? (param.type === 'int' ? 1 : 'any')
+      const useSlider = min != null && max != null && step !== 'any'
+        && ((max - min) / step <= 100 || (min === 0 && max === 255))
       return (
         <div className="field">
           {label}
@@ -121,13 +148,13 @@ function ParameterField({ param, value, onChange, disabled }) {
               <input
                 className="range-value"
                 type="number"
+                aria-label={param.label || param.name}
                 min={min}
                 max={max}
                 step={step}
                 value={value ?? param.default ?? min}
                 onChange={(event) => onChange(event.target.value)}
                 disabled={disabled}
-                style={{ width: 62 }}
               />
             </div>
           ) : (
@@ -153,31 +180,6 @@ function ParameterField({ param, value, onChange, disabled }) {
         </div>
       )
     }
-
-    case 'float':
-      return (
-        <div className="field">
-          {label}
-          <input
-            id={id}
-            className="input"
-            type="number"
-            step={param.step ?? 'any'}
-            min={param.min ?? undefined}
-            max={param.max ?? undefined}
-            value={value ?? param.default ?? ''}
-            onChange={(event) => onChange(event.target.value)}
-            disabled={disabled}
-          />
-          {(param.min != null || param.max != null) && (
-            <span className="field-hint">
-              {param.min != null ? `min ${param.min}` : ''}
-              {param.min != null && param.max != null ? ' · ' : ''}
-              {param.max != null ? `max ${param.max}` : ''}
-            </span>
-          )}
-        </div>
-      )
 
     case 'bool':
       return (
@@ -217,36 +219,22 @@ function ParameterField({ param, value, onChange, disabled }) {
       )
 
     case 'image':
-      return (
-        <div className="field">
-          {label}
-          <input
-            id={id}
-            className="input"
-            type="file"
-            accept=".png,.jpg,.jpeg,.pgm,.ppm"
-            onChange={(event) => onChange(event.target.files?.[0]?.name || '')}
-            disabled={disabled}
-          />
-          <span className="field-hint">Image de référence (PGM/PPM/PNG)</span>
-        </div>
-      )
-
     case 'image_list':
       return (
         <div className="field">
           {label}
-          <input
+          <ImagePicker
             id={id}
-            className="input"
-            type="file"
-            accept=".png,.jpg,.jpeg,.pgm,.ppm"
-            multiple
-            onChange={(event) =>
-              onChange(Array.from(event.target.files || []).map((file) => file.name).join(','))}
+            value={value}
+            multiple={param.type === 'image_list'}
+            images={images || []}
+            input={input}
+            onChange={onChange}
+            onImage={onImage}
+            onError={onError}
             disabled={disabled}
+            allowPipelineInput={allowPipelineInput}
           />
-          <span className="field-hint">Plusieurs images, séparées par des virgules</span>
         </div>
       )
 

@@ -6,8 +6,8 @@ from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, request, send_file
 
-from config import Config
 from services.errors import NotFoundError
+from services.runner import readable_params
 from utils.filemanager import remove_tree
 
 bp = Blueprint("history", __name__)
@@ -15,6 +15,14 @@ bp = Blueprint("history", __name__)
 
 def _services():
     return current_app.extensions["traitimg"]
+
+
+def _decorate(services, item: dict) -> dict:
+    """Ajoute l'aperçu de l'entrée et les paramètres lisibles."""
+    image_id = item.get("image_id")
+    item["input_preview_url"] = f"/api/images/{image_id}/preview" if image_id else None
+    item["readable_params"] = readable_params(services, item.get("params") or {})
+    return item
 
 
 @bp.get("/history")
@@ -28,7 +36,7 @@ def list_history():
 
     items, total = services.db.list_executions(limit=limit, offset=offset)
     for item in items:
-        item["input_preview_url"] = f"/api/images/{item['image_id']}/preview"
+        _decorate(services, item)
         # Vignette de la première sortie image
         preview = next(
             (o.get("preview_url") for o in item.get("outputs", []) if o.get("preview_url")),
@@ -51,8 +59,7 @@ def get_history_item(execution_id: str):
     item = services.db.get_execution(execution_id)
     if not item:
         raise NotFoundError(f"exécution inconnue : {execution_id}")
-    item["input_preview_url"] = f"/api/images/{item['image_id']}/preview"
-    return jsonify({"execution": item})
+    return jsonify({"execution": _decorate(services, item)})
 
 
 @bp.delete("/history/<execution_id>")
@@ -94,7 +101,7 @@ def export_report():
         "",
     ]
     for item in items:
-        params = ", ".join(f"{k}={v}" for k, v in (item.get("params") or {}).items()) or "—"
+        params = ", ".join(f"{k}={v}" for k, v in readable_params(services, item.get("params")).items()) or "—"
         lines.append(f"[{item['timestamp']}] {item['algorithm_group']} — "
                      f"{item['algorithm_label']} ({item['algorithm_id']})")
         lines.append(f"    statut : {item['status']}"
