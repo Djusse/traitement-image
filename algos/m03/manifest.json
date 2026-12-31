@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "group": "M03",
+  "owner": "Delta",
+  "binary": "traitimg-m03",
+  "language": "c",
+  "algorithms": [
+    {
+      "id": "logic_and",
+      "label": "ET logique",
+      "chapter": 2,
+      "summary": "Intersection de deux masques : un pixel est blanc seulement s'il est blanc (≥ seuil) dans les deux images.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Intersection des masques"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        },
+        {
+          "name": "threshold",
+          "label": "Seuil de binarisation",
+          "type": "int",
+          "default": 128,
+          "min": 0,
+          "max": 255,
+          "step": 1
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "logic_or",
+      "label": "OU logique",
+      "chapter": 2,
+      "summary": "Union de deux masques : un pixel est blanc s'il est blanc (≥ seuil) dans au moins une des deux images.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Union des masques"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        },
+        {
+          "name": "threshold",
+          "label": "Seuil de binarisation",
+          "type": "int",
+          "default": 128,
+          "min": 0,
+          "max": 255,
+          "step": 1
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "logic_xor",
+      "label": "OU exclusif",
+      "chapter": 2,
+      "summary": "Différence symétrique : un pixel est blanc s'il appartient à un seul des deux masques.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Différence des masques"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        },
+        {
+          "name": "threshold",
+          "label": "Seuil de binarisation",
+          "type": "int",
+          "default": 128,
+          "min": 0,
+          "max": 255,
+          "step": 1
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "logic_not",
+      "label": "NON logique (complément)",
+      "chapter": 2,
+      "summary": "Inverse un masque binaire : les pixels ≥ seuil deviennent noirs, les autres deviennent blancs.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "binary",
+          "label": "Masque complémentaire"
+        }
+      ],
+      "params": [
+        {
+          "name": "threshold",
+          "label": "Seuil de binarisation",
+          "type": "int",
+          "default": 128,
+          "min": 0,
+          "max": 255,
+          "step": 1
+        }
+      ],
+      "notes": "Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "add",
+      "label": "Addition d'images",
+      "chapter": 2,
+      "summary": "Addition saturée min(a + b, 255). Additionner une image à elle-même augmente sa luminance.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Somme des images"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "sub",
+      "label": "Soustraction d'images",
+      "chapter": 2,
+      "summary": "Soustraction saturée max(a − b, 0), ou |a − b| en valeur absolue. Met en évidence un mouvement ou un défaut entre deux prises.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Différence des images"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        },
+        {
+          "name": "absolute",
+          "label": "Valeur absolue |a − b|",
+          "type": "bool",
+          "default": false
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "mul",
+      "label": "Multiplication par un ratio",
+      "chapter": 2,
+      "summary": "Multiplie chaque pixel par un ratio, avec saturation à 255. Au-dessus de 1 l'image s'éclaircit, en dessous elle s'assombrit.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image multipliée"
+        }
+      ],
+      "params": [
+        {
+          "name": "ratio",
+          "label": "Ratio",
+          "type": "float",
+          "default": 1.5,
+          "min": 0,
+          "max": 8,
+          "step": 0.1
+        }
+      ],
+      "notes": "Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "blend",
+      "label": "Mélange pondéré",
+      "chapter": 2,
+      "summary": "Superpose deux images : α·a + (1 − α)·b. Avec α = 1 on retrouve l'image d'entrée, avec α = 0 la seconde image.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Mélange des images"
+        }
+      ],
+      "params": [
+        {
+          "name": "ref",
+          "label": "Seconde image",
+          "type": "image"
+        },
+        {
+          "name": "alpha",
+          "label": "Poids α de l'image d'entrée",
+          "type": "float",
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        }
+      ],
+      "notes": "Les deux images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "average",
+      "label": "Moyenne de N images",
+      "chapter": 2,
+      "summary": "Moyenne pixel à pixel de plusieurs prises d'une même scène. Le bruit diminue à mesure que le nombre d'images augmente.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        {
+          "file": "result.pgm",
+          "type": "gray",
+          "label": "Image moyennée"
+        }
+      ],
+      "params": [
+        {
+          "name": "refs",
+          "label": "Images à moyenner",
+          "type": "image_list"
+        }
+      ],
+      "notes": "L'image d'entrée est toujours comptée, une seule fois si la liste la cite déjà. Toutes les images doivent avoir les mêmes dimensions et le même nombre de canaux. Sur une image couleur (PPM), chaque canal est traité séparément et la sortie s'appelle result.ppm."
+    }
+  ]
+}

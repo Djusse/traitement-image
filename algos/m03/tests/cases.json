@@ -1,0 +1,327 @@
+[
+  {
+    "name": "logic_and — masques gris",
+    "algo": "logic_and",
+    "input": "tests/images/mask_a.pgm",
+    "params": {
+      "ref": "tests/images/mask_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_and_masks.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_and — scènes, seuil 100",
+    "algo": "logic_and",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm",
+      "threshold": 100
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_and_scenes_t100.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_and — couleur",
+    "algo": "logic_and",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/logic_and_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_or — masques gris",
+    "algo": "logic_or",
+    "input": "tests/images/mask_a.pgm",
+    "params": {
+      "ref": "tests/images/mask_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_or_masks.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_or — scènes, seuil 100",
+    "algo": "logic_or",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm",
+      "threshold": 100
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_or_scenes_t100.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_or — couleur",
+    "algo": "logic_or",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/logic_or_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_xor — masques gris",
+    "algo": "logic_xor",
+    "input": "tests/images/mask_a.pgm",
+    "params": {
+      "ref": "tests/images/mask_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_xor_masks.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_xor — scènes, seuil 100",
+    "algo": "logic_xor",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm",
+      "threshold": 100
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_xor_scenes_t100.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_xor — couleur",
+    "algo": "logic_xor",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/logic_xor_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_not — masque gris",
+    "algo": "logic_not",
+    "input": "tests/images/mask_a.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/logic_not_mask.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_not — scène, seuil 100",
+    "algo": "logic_not",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "threshold": 100
+    },
+    "expected": {
+      "result.pgm": "tests/expected/logic_not_scene_t100.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "logic_not — couleur",
+    "algo": "logic_not",
+    "input": "tests/images/color_a.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/logic_not_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "add — deux scènes",
+    "algo": "add",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/add_scenes.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "add — image avec elle-même",
+    "algo": "add",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_a.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/add_self.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "add — couleur",
+    "algo": "add",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/add_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sub — mouvement, saturée",
+    "algo": "sub",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/sub_scenes.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sub — mouvement, valeur absolue",
+    "algo": "sub",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm",
+      "absolute": true
+    },
+    "expected": {
+      "result.pgm": "tests/expected/sub_scenes_abs.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sub — couleur, valeur absolue",
+    "algo": "sub",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm",
+      "absolute": true
+    },
+    "expected": {
+      "result.ppm": "tests/expected/sub_color_abs.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mul — ratio par défaut (1.5)",
+    "algo": "mul",
+    "input": "tests/images/scene_a.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/mul_scene_default.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mul — assombrissement (0.4)",
+    "algo": "mul",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ratio": 0.4
+    },
+    "expected": {
+      "result.pgm": "tests/expected/mul_scene_0.4.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mul — couleur, ratio 2",
+    "algo": "mul",
+    "input": "tests/images/color_b.ppm",
+    "params": {
+      "ratio": 2
+    },
+    "expected": {
+      "result.ppm": "tests/expected/mul_color_2.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "blend — moitié-moitié",
+    "algo": "blend",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/blend_scenes_default.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "blend — alpha 0.3",
+    "algo": "blend",
+    "input": "tests/images/scene_a.pgm",
+    "params": {
+      "ref": "tests/images/scene_b.pgm",
+      "alpha": 0.3
+    },
+    "expected": {
+      "result.pgm": "tests/expected/blend_scenes_0.3.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "blend — couleur, alpha 0.7",
+    "algo": "blend",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "ref": "tests/images/color_b.ppm",
+      "alpha": 0.7
+    },
+    "expected": {
+      "result.ppm": "tests/expected/blend_color_0.7.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "average — 4 prises bruitées",
+    "algo": "average",
+    "input": "tests/images/noisy_1.pgm",
+    "params": {
+      "refs": "tests/images/noisy_1.pgm,tests/images/noisy_2.pgm,tests/images/noisy_3.pgm,tests/images/noisy_4.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/average_noisy4.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "average — entrée absente de la liste (même résultat)",
+    "algo": "average",
+    "input": "tests/images/noisy_1.pgm",
+    "params": {
+      "refs": "tests/images/noisy_2.pgm,tests/images/noisy_3.pgm,tests/images/noisy_4.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/average_noisy4.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "average — couleur",
+    "algo": "average",
+    "input": "tests/images/color_a.ppm",
+    "params": {
+      "refs": "tests/images/color_a.ppm,tests/images/color_b.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/average_color.ppm"
+    },
+    "tolerance": 0
+  }
+]
