@@ -1,0 +1,392 @@
+[
+  {
+    "name": "invert — image grise",
+    "algo": "invert",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/invert_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "invert — image couleur (canal par canal)",
+    "algo": "invert",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/invert_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gamma 0.5 — éclaircit (gris)",
+    "algo": "gamma",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "gamma": 0.5
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gamma_gray_0.5.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gamma 2.2 — assombrit (gris)",
+    "algo": "gamma",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "gamma": 2.2
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gamma_gray_2.2.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gamma 1.0 par défaut = identité",
+    "algo": "gamma",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gamma 0.45 — couleur (par canal)",
+    "algo": "gamma",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "gamma": 0.45
+    },
+    "expected": {
+      "result.ppm": "tests/expected/gamma_color_0.45.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_linear — gris [54,200] -> [0,255]",
+    "algo": "contrast_linear",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/contrast_linear_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_linear — couleur (min/max par canal)",
+    "algo": "contrast_linear",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/contrast_linear_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_linear — image déjà étirée inchangée",
+    "algo": "contrast_linear",
+    "input": "tests/expected/contrast_linear_gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/contrast_linear_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_saturate — défauts (50, 200)",
+    "algo": "contrast_saturate",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/contrast_saturate_gray_50_200.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_saturate — forte saturation (90, 160)",
+    "algo": "contrast_saturate",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "smin": 90,
+      "smax": 160
+    },
+    "expected": {
+      "result.pgm": "tests/expected/contrast_saturate_gray_90_160.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_saturate — couleur (60, 220)",
+    "algo": "contrast_saturate",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "smin": 60,
+      "smax": 220
+    },
+    "expected": {
+      "result.ppm": "tests/expected/contrast_saturate_color_60_220.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_saturate — (0, 255) = identité",
+    "algo": "contrast_saturate",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "smin": 0,
+      "smax": 255
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_piecewise — défauts (64,32)-(192,224)",
+    "algo": "contrast_piecewise",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/contrast_piecewise_gray_default.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_piecewise — courbe en S (100,20)-(150,235)",
+    "algo": "contrast_piecewise",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "p1x": 100,
+      "p1y": 20,
+      "p2x": 150,
+      "p2y": 235
+    },
+    "expected": {
+      "result.pgm": "tests/expected/contrast_piecewise_gray_s_curve.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_piecewise — couleur (défauts)",
+    "algo": "contrast_piecewise",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/contrast_piecewise_color_default.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "contrast_piecewise — points sur la diagonale = identité",
+    "algo": "contrast_piecewise",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "p1x": 64,
+      "p1y": 64,
+      "p2x": 192,
+      "p2y": 192
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "equalize_global — image grise",
+    "algo": "equalize_global",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/equalize_global_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "equalize_global — même image après contrast_linear : même résultat",
+    "algo": "equalize_global",
+    "input": "tests/expected/contrast_linear_gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/equalize_global_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "equalize_local — fenêtre 7 (défaut)",
+    "algo": "equalize_local",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/equalize_local_gray_w7.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "equalize_local — fenêtre 15",
+    "algo": "equalize_local",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "window": 15
+    },
+    "expected": {
+      "result.pgm": "tests/expected/equalize_local_gray_w15.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "hist_match — gris vers l'image égalisée",
+    "algo": "hist_match",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ref": "tests/expected/equalize_global_gray.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/hist_match_gray_to_equalized.pgm",
+      "histogram.json": "tests/expected/hist_match_gray_to_equalized.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "hist_match — gris vers une image saturée",
+    "algo": "hist_match",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ref": "tests/expected/contrast_saturate_gray_90_160.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/hist_match_gray_to_saturated.pgm",
+      "histogram.json": "tests/expected/hist_match_gray_to_saturated.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "hist_match — couleur (canal par canal)",
+    "algo": "hist_match",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "ref": "tests/expected/gamma_color_0.45.ppm"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/hist_match_color.ppm",
+      "histogram.json": "tests/expected/hist_match_color.json"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "hist_match — référence = source : identité",
+    "algo": "hist_match",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ref": "tests/images/gray.pgm"
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "lut_demo — table par défaut = identité",
+    "algo": "lut_demo",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "lut_demo — table 255..0 sur couleur = invert",
+    "algo": "lut_demo",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "table": "255,254,253,252,251,250,249,248,247,246,245,244,243,242,241,240,239,238,237,236,235,234,233,232,231,230,229,228,227,226,225,224,223,222,221,220,219,218,217,216,215,214,213,212,211,210,209,208,207,206,205,204,203,202,201,200,199,198,197,196,195,194,193,192,191,190,189,188,187,186,185,184,183,182,181,180,179,178,177,176,175,174,173,172,171,170,169,168,167,166,165,164,163,162,161,160,159,158,157,156,155,154,153,152,151,150,149,148,147,146,145,144,143,142,141,140,139,138,137,136,135,134,133,132,131,130,129,128,127,126,125,124,123,122,121,120,119,118,117,116,115,114,113,112,111,110,109,108,107,106,105,104,103,102,101,100,99,98,97,96,95,94,93,92,91,90,89,88,87,86,85,84,83,82,81,80,79,78,77,76,75,74,73,72,71,70,69,68,67,66,65,64,63,62,61,60,59,58,57,56,55,54,53,52,51,50,49,48,47,46,45,44,43,42,41,40,39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/invert_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "lut_demo — postérisation 4 niveaux",
+    "algo": "lut_demo",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "table": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,170,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/lut_demo_gray_posterize.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "lut_demo — seuillage à 128",
+    "algo": "lut_demo",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "table": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/lut_demo_gray_threshold.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — défauts 1 % / 99 %",
+    "algo": "stretch_auto",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/stretch_auto_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — robuste aux pixels aberrants",
+    "algo": "stretch_auto",
+    "input": "tests/images/gray_outliers.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/stretch_auto_gray_outliers.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — 5 % / 95 %",
+    "algo": "stretch_auto",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "low": 5.0,
+      "high": 95.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/stretch_auto_gray_5_95.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — couleur (percentiles par canal)",
+    "algo": "stretch_auto",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/stretch_auto_color.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "stretch_auto — 0 % / 100 % = contrast_linear",
+    "algo": "stretch_auto",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "low": 0.0,
+      "high": 100.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/contrast_linear_gray.pgm"
+    },
+    "tolerance": 0
+  }
+]
