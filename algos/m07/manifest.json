@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "group": "M07",
+  "owner": "Emmanuella Mbiake",
+  "binary": "traitimg-m07",
+  "language": "c",
+  "algorithms": [
+    {
+      "id": "fft",
+      "label": "Transformée de Fourier 2D",
+      "chapter": 4,
+      "summary": "FFT 2D avec zero-padding. Produit le spectre (module log), la phase, et les parties réelle/imaginaire.",
+      "status": "obligatoire",
+      "input": "gray",
+      "outputs": [
+        { "file": "spectrum.pgm", "type": "gray", "label": "Spectre (log magnitude)" },
+        { "file": "phase.pgm", "type": "gray", "label": "Phase" },
+        { "file": "fft_real.pgm", "type": "gray", "label": "Partie réelle (paddée)" },
+        { "file": "fft_imag.pgm", "type": "gray", "label": "Partie imaginaire (paddée)" }
+      ],
+      "params": []
+    },
+    {
+      "id": "ifft",
+      "label": "Transformée de Fourier inverse",
+      "chapter": 4,
+      "summary": "FFT inverse à partir des parties réelle et imaginaire, recadre au format d'origine.",
+      "status": "obligatoire",
+      "input": "gray",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image reconstruite" }
+      ],
+      "params": [
+        { "name": "imag", "label": "Partie imaginaire", "type": "image" }
+      ]
+    },
+    {
+      "id": "fft_shift",
+      "label": "Décalage FFT (centrage)",
+      "chapter": 4,
+      "summary": "Inverse les quadrants pour amener la fréquence nulle au centre.",
+      "status": "obligatoire",
+      "input": "gray",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image décalée" }
+      ],
+      "params": []
+    },
+    {
+      "id": "spectral_lowpass",
+      "label": "Filtre passe-bas spectral",
+      "chapter": 4,
+      "summary": "Supprime les hautes fréquences au-delà de cutoff (ideal, gaussian, butterworth).",
+      "status": "obligatoire",
+      "input": "gray",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image filtrée" },
+        { "file": "mask.pgm", "type": "gray", "label": "Masque de filtrage" }
+      ],
+      "params": [
+        { "name": "cutoff", "label": "Fréquence de coupure", "type": "float", "default": 0.2, "min": 0.01, "max": 1.0 },
+        { "name": "type", "label": "Type de filtre", "type": "enum", "values": ["ideal", "gaussian", "butterworth"], "default": "gaussian" },
+        { "name": "order", "label": "Ordre (Butterworth)", "type": "int", "default": 2, "min": 1, "max": 10 }
+      ]
+    },
+    {
+      "id": "spectral_highpass",
+      "label": "Filtre passe-haut spectral",
+      "chapter": 4,
+      "summary": "Supprime les basses fréquences proches du centre. Fait ressortir les contours.",
+      "status": "obligatoire",
+      "input": "gray",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image filtrée" },
+        { "file": "mask.pgm", "type": "gray", "label": "Masque de filtrage" }
+      ],
+      "params": [
+        { "name": "cutoff", "label": "Fréquence de coupure", "type": "float", "default": 0.2, "min": 0.01, "max": 1.0 },
+        { "name": "type", "label": "Type de filtre", "type": "enum", "values": ["ideal", "gaussian", "butterworth"], "default": "gaussian" },
+        { "name": "order", "label": "Ordre (Butterworth)", "type": "int", "default": 2, "min": 1, "max": 10 }
+      ]
+    },
+    {
+      "id": "spectral_notch",
+      "label": "Filtre coupe-bande (notch)",
+      "chapter": 4,
+      "summary": "Annule des fréquences précises du spectre (bruit périodique).",
+      "status": "obligatoire",
+      "input": "gray",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image filtrée" },
+        { "file": "mask.pgm", "type": "gray", "label": "Masque de filtrage" }
+      ],
+      "params": [
+        { "name": "points", "label": "Points à supprimer (x1,y1;x2,y2...)", "type": "string", "default": "" },
+        { "name": "radius", "label": "Rayon du trou", "type": "int", "default": 3, "min": 1, "max": 20 }
+      ]
+    },
+    {
+      "id": "spectral_boost",
+      "label": "Rehaussement spectral",
+      "chapter": 4,
+      "summary": "Renforce les contours : original + gain × passe-haut.",
+      "status": "bonus",
+      "input": "gray",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image rehaussée" }
+      ],
+      "params": [
+        { "name": "cutoff", "label": "Fréquence de coupure", "type": "float", "default": 0.1, "min": 0.01, "max": 1.0 },
+        { "name": "gain", "label": "Gain du passe-haut", "type": "float", "default": 1.0, "min": 0.0, "max": 5.0 }
+      ]
+    },
+    {
+      "id": "fft_roundtrip",
+      "label": "Test FFT round-trip",
+      "chapter": 4,
+      "summary": "Test de validation : FFT puis IFFT, compare avec l'entrée.",
+      "status": "bonus",
+      "input": "gray",
+      "outputs": [
+        { "file": "metrics.json", "type": "json", "label": "Métriques d'erreur" }
+      ],
+      "params": []
+    }
+  ]
+}
