@@ -1,204 +1,138 @@
-/// Module de lecture/écriture d'images PGM/PPM
-use std::fs::File;
-use std::io::{self, BufRead, BufReader, Read, Write};
-use std::path::Path;
+use std::fs;
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Image {
-    pub width: usize,
-    pub height: usize,
-    pub channels: usize,
-    pub data: Vec<u8>,
+    pub w: usize,
+    pub h: usize,
+    pub c: usize,
+    pub px: Vec<u8>,
 }
 
 impl Image {
-    /// Crée une nouvelle image
-    pub fn new(width: usize, height: usize, channels: usize) -> Self {
-        let size = width * height * channels;
-        Image {
-            width,
-            height,
-            channels,
-            data: vec![0; size],
-        }
+    pub fn new(w: usize, h: usize, c: usize) -> Image {
+        Image { w, h, c, px: vec![0; w * h * c] }
     }
 
-    /// Récupère un pixel (avec vérification des bornes)
-    pub fn get(&self, x: usize, y: usize, ch: usize) -> u8 {
-        if x >= self.width || y >= self.height || ch >= self.channels {
-            return 0;
-        }
-        self.data[(y * self.width + x) * self.channels + ch]
+    #[inline]
+    pub fn get(&self, x: usize, y: usize, ch: usize) -> f64 {
+        self.px[(y * self.w + x) * self.c + ch] as f64
     }
 
-    /// Définit un pixel (avec clamping 0-255)
-    pub fn set(&mut self, x: usize, y: usize, ch: usize, value: f64) {
-        if x >= self.width || y >= self.height || ch >= self.channels {
-            return;
-        }
-        let clamped = value.round().max(0.0).min(255.0) as u8;
-        self.data[(y * self.width + x) * self.channels + ch] = clamped;
+    #[inline]
+    pub fn set(&mut self, x: usize, y: usize, ch: usize, v: f64) {
+        let iv = if v >= 0.0 { (v + 0.5) as i32 } else { (v - 0.5) as i32 };
+        let clamped = iv.clamp(0, 255) as u8;
+        self.px[(y * self.w + x) * self.c + ch] = clamped;
     }
 
-    /// Lit une image depuis un fichier PGM/PPM
-    pub fn read<P: AsRef<Path>>(path: P) -> io::Result<Self> {
-        let file = File::open(path)?;
-        let mut reader = BufReader::new(file);
-        
-        // Lecture du magic number
-        let mut line = String::new();
-        reader.read_line(&mut line)?;
-        let magic = line.trim();
-        
-        let channels = match magic {
+    /// mode : 0 = zero, 1 = replicate, 2 = mirror
+    pub fn get_border(&self, x: i64, y: i64, ch: usize, mode: i32) -> f64 {
+        let w = self.w as i64;
+        let h = self.h as i64;
+        if x >= 0 && y >= 0 && x < w && y < h {
+            return self.get(x as usize, y as usize, ch);
+        }
+        if mode == 0 {
+            return 0.0;
+        }
+        let (mut x, mut y) = (x, y);
+        if mode == 1 {
+            x = x.clamp(0, w - 1);
+            y = y.clamp(0, h - 1);
+            return self.get(x as usize, y as usize, ch);
+        }
+        let mut iter = 0;
+        while (x < 0 || y < 0 || x >= w || y >= h) && iter < 100 {
+            if x < 0 { x = -x; }
+            if x >= w { x = 2 * (w - 1) - x; }
+            if y < 0 { y = -y; }
+            if y >= h { y = 2 * (h - 1) - y; }
+            iter += 1;
+        }
+        x = x.clamp(0, w - 1);
+        y = y.clamp(0, h - 1);
+        self.get(x as usize, y as usize, ch)
+    }
+
+    pub fn read(path: &str) -> Result<Image, String> {
+        let data = fs::read(path).map_err(|e| format!("cannot read {}: {}", path, e))?;
+        let mut i = 0usize;
+        let magic = token(&data, &mut i)
+            .ok_or_else(|| "missing magic".to_string())?
+            .to_string();
+        let c = match magic.as_str() {
             "P5" | "P2" => 1,
             "P6" | "P3" => 3,
-            _ => return Err(io::Error::new(io::ErrorKind::InvalidData, "Format non supporté")),
+            _ => return Err(format!("unsupported magic: {}", magic)),
         };
-        
-        // Lecture des dimensions (en sautant les commentaires)
-        let (width, height, maxval) = Self::read_header(&mut reader)?;
-        
-        if maxval > 255 {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "Maxval > 255 non supporté"));
+        let w: usize = token(&data, &mut i)
+            .ok_or_else(|| "missing width".to_string())?
+            .parse().map_err(|_| "invalid width".to_string())?;
+        let h: usize = token(&data, &mut i)
+            .ok_or_else(|| "missing height".to_string())?
+            .parse().map_err(|_| "invalid height".to_string())?;
+        let maxv: usize = token(&data, &mut i)
+            .ok_or_else(|| "missing maxval".to_string())?
+            .parse().map_err(|_| "invalid maxval".to_string())?;
+        if w == 0 || h == 0 {
+            return Err("empty image".to_string());
         }
-        
-        let mut img = Image::new(width, height, channels);
-        
-        // Lecture des données
+        if maxv == 0 || maxv > 255 {
+            return Err("only maxval <= 255 is supported".to_string());
+        }
+
+        let mut im = Image::new(w, h, c);
         if magic == "P5" || magic == "P6" {
-            // Format binaire
-            use std::io::Read;
-            reader.read_exact(&mut img.data)?;
+            if i < data.len() { i += 1; } // un seul blanc
+            let n = w * h * c;
+            if i + n > data.len() {
+                return Err("truncated image data".to_string());
+            }
+            im.px.copy_from_slice(&data[i..i + n]);
         } else {
-            // Format ASCII
-            let text = {
-                let mut s = String::new();
-                reader.read_to_string(&mut s)?;
-                s
-            };
-            
-            let values: Vec<u8> = text
-                .split_whitespace()
-                .filter_map(|s| s.parse::<u8>().ok())
-                .collect();
-            
-            if values.len() != img.data.len() {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "Données incomplètes"));
-            }
-            
-            img.data.copy_from_slice(&values);
-        }
-        
-        Ok(img)
-    }
-
-    /// Écrit l'image dans un fichier (format binaire P5/P6)
-    pub fn write<P: AsRef<Path>>(&self, path: P) -> io::Result<()> {
-        let mut file = File::create(path)?;
-        
-        let magic = if self.channels == 1 { "P5" } else { "P6" };
-        writeln!(file, "{}", magic)?;
-        writeln!(file, "{} {}", self.width, self.height)?;
-        writeln!(file, "255")?;
-        file.write_all(&self.data)?;
-        
-        Ok(())
-    }
-
-    /// Lit l'en-tête (dimensions et maxval) en sautant les commentaires
-    fn read_header<R: BufRead>(reader: &mut R) -> io::Result<(usize, usize, usize)> {
-        let mut line = String::new();
-        let mut tokens = Vec::new();
-        
-        while tokens.len() < 3 {
-            line.clear();
-            reader.read_line(&mut line)?;
-            
-            // Ignorer les commentaires
-            if let Some(pos) = line.find('#') {
-                line.truncate(pos);
-            }
-            
-            tokens.extend(
-                line.split_whitespace()
-                    .filter_map(|s| s.parse::<usize>().ok())
-            );
-        }
-        
-        Ok((tokens[0], tokens[1], tokens[2]))
-    }
-
-    /// Convertit une image RGB en niveaux de gris (BT.601)
-    pub fn to_grayscale(&self) -> Self {
-        if self.channels == 1 {
-            return self.clone();
-        }
-        
-        let mut gray = Image::new(self.width, self.height, 1);
-        
-        for y in 0..self.height {
-            for x in 0..self.width {
-                let r = self.get(x, y, 0) as f64;
-                let g = self.get(x, y, 1) as f64;
-                let b = self.get(x, y, 2) as f64;
-                
-                let gray_val = 0.299 * r + 0.587 * g + 0.114 * b;
-                gray.set(x, y, 0, gray_val);
+            for k in 0..w * h * c {
+                let v: i32 = token(&data, &mut i)
+                    .ok_or_else(|| "missing pixel".to_string())?
+                    .parse().map_err(|_| "invalid pixel".to_string())?;
+                im.px[k] = v.clamp(0, 255) as u8;
             }
         }
-        
-        gray
+        Ok(im)
     }
 
-    /// Extrait un canal d'une image RGB
-    pub fn extract_channel(&self, channel: usize) -> io::Result<Self> {
-        if self.channels != 3 {
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, "Image doit être RGB"));
-        }
-        if channel >= 3 {
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, "Canal invalide"));
-        }
-        
-        let mut result = Image::new(self.width, self.height, 1);
-        
-        for y in 0..self.height {
-            for x in 0..self.width {
-                let val = self.get(x, y, channel);
-                result.data[y * self.width + x] = val;
-            }
-        }
-        
-        Ok(result)
+    pub fn write(&self, path: &str) -> Result<(), String> {
+        let mut out = Vec::with_capacity(self.w * self.h * self.c + 32);
+        let magic = if self.c == 1 { "P5" } else { "P6" };
+        out.extend_from_slice(format!("{}\n{} {}\n255\n", magic, self.w, self.h).as_bytes());
+        out.extend_from_slice(&self.px);
+        fs::write(path, out).map_err(|e| format!("cannot write {}: {}", path, e))
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_new_image() {
-        let img = Image::new(10, 20, 3);
-        assert_eq!(img.width, 10);
-        assert_eq!(img.height, 20);
-        assert_eq!(img.channels, 3);
-        assert_eq!(img.data.len(), 10 * 20 * 3);
+fn skip(data: &[u8], i: &mut usize) {
+    loop {
+        while *i < data.len() && (data[*i] as char).is_ascii_whitespace() {
+            *i += 1;
+        }
+        if *i < data.len() && data[*i] == b'#' {
+            while *i < data.len() && data[*i] != b'\n' {
+                *i += 1;
+            }
+        } else {
+            break;
+        }
     }
+}
 
-    #[test]
-    fn test_set_get() {
-        let mut img = Image::new(5, 5, 1);
-        img.set(2, 3, 0, 128.0);
-        assert_eq!(img.get(2, 3, 0), 128);
+fn token<'a>(data: &'a [u8], i: &mut usize) -> Option<&'a str> {
+    skip(data, i);
+    let start = *i;
+    while *i < data.len() && !(data[*i] as char).is_ascii_whitespace() {
+        *i += 1;
     }
-
-    #[test]
-    fn test_clamping() {
-        let mut img = Image::new(5, 5, 1);
-        img.set(0, 0, 0, -10.0);
-        assert_eq!(img.get(0, 0, 0), 0);
-        img.set(0, 0, 0, 300.0);
-        assert_eq!(img.get(0, 0, 0), 255);
+    if *i == start {
+        None
+    } else {
+        std::str::from_utf8(&data[start..*i]).ok()
     }
 }

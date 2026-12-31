@@ -98,7 +98,9 @@ Image *img_read(const char *path) {
     if (!im) { fclose(f); return NULL; }
 
     if (m2 == '5' || m2 == '6') {
-        skip_space_comments(f); /* saute tous les blancs jusqu'aux données */
+        /* Un seul blanc sépare maxval des données (norme Netpbm) : en sauter
+         * davantage avalerait un premier pixel valant 9, 10, 13, 32 ou 35. */
+        fgetc(f);
         size_t n = (size_t)w * (size_t)h * (size_t)c;
         if (fread(im->px, 1, n, f) != n) { img_free(im); fclose(f); return NULL; }
     } else {

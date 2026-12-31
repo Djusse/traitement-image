@@ -1,162 +1,83 @@
 # Lot M01 — Socle : I/O, statistiques, conversions
 
-**Responsable** : Delta  
-**Langage** : C et Rust (les deux versions)  
-**Statut** : ✅ **Versions C et Rust complètes** (7/7 algorithmes obligatoires chacune)
+**Responsable** : Delta
+**Langage** : C (version intégrée à l'application) et Rust (version équivalente)
+**Statut** : 7/7 algorithmes obligatoires, dans les deux versions
 
-## 📋 Algorithmes
+## Algorithmes
 
-| ID | Priorité | Description | Statut |
+| id | Paramètres | Sortie | Ce que fait l'algorithme |
 |---|---|---|---|
-| `info` | O | Métadonnées de l'image | ✅ |
-| `histogram` | O | Histogramme 256 bins | ✅ |
-| `stats` | O | Statistiques globales | ✅ |
-| `gray_from_rgb` | O | Conversion RGB → gris | ✅ |
-| `channel_extract` | O | Extraction canal R/G/B | ✅ |
-| `quantize` | O | Réduction de niveaux | ✅ |
-| `downsample` | O | Sous-échantillonnage | ✅ |
+| `info` | — | `info.json` | Dimensions, canaux, min/max, taille mémoire |
+| `histogram` | `channel` = `gray`, `r`, `g`, `b` (défaut `gray`) | `histogram.json` | Histogramme 256 niveaux et histogramme cumulé |
+| `stats` | `channel` = `gray`, `r`, `g`, `b` (défaut `gray`) | `stats.json` | Moyenne, min, max, écart-type, médiane, dynamique |
+| `gray_from_rgb` | — | `result.pgm` | Conversion BT.601 ; identité sur une image grise |
+| `channel_extract` | `channel` = `r`, `g`, `b` (défaut `r`) | `result.pgm` | Extrait un canal d'une image couleur |
+| `quantize` | `bits` de 1 à 8 (défaut 4) | `result.pgm` | Réduit à `2^bits` niveaux, réétalés sur 0–255 |
+| `downsample` | `factor` de 1 à 16 (défaut 2) | `result.pgm` | Garde 1 pixel sur `factor`, taille `ceil(w/f)` × `ceil(h/f)` |
 
-**Légende** : O = Obligatoire, B = Bonus, ✅ = Terminé et testé, 🚧 = En cours, ❌ = Pas commencé
+## Compiler
 
-**Note importante** : M01 fournit le code de référence `imgio.{h,c}` disponible dans `shared/imgio/`.
-
-**Note importante** : M01 doit aussi fournir le code de référence `imgio` en C et Rust.
-
-## 🏗️ Build
-
-### Version C
 ```bash
-./build.sh
-# Génère bin/traitimg-m01
+./build.sh         # C, gcc seul      -> bin/traitimg-m01
+./build_rust.sh    # Rust, cargo seul -> bin/traitimg-m01-rs
 ```
 
-**Dépendances** : gcc + make
+`--list` est produit à partir de `manifest.json` au moment de la compilation :
+modifier le manifeste suffit, les deux ne peuvent pas diverger.
 
-### Version Rust
+## Utiliser
+
 ```bash
-./build_rust.sh
-# Génère bin/traitimg-m01-rs
+bin/traitimg-m01 stats --in tests/images/scene_gray.pgm --out /tmp/o
+cat /tmp/o/stats.json
+
+bin/traitimg-m01 quantize --in tests/images/scene_gray.pgm --out /tmp/o --param bits=2
+bin/traitimg-m01 channel_extract --in tests/images/scene_color.ppm --out /tmp/o --param channel=g
 ```
 
-**Dépendances** : cargo (installer depuis https://rustup.rs/)
+La version Rust s'utilise de la même façon et produit les mêmes fichiers, à
+l'octet près.
 
-## ✅ Tests
+## Tester
 
-### Version C
 ```bash
-# Tests manuels
-bin/traitimg-m01 --list
 bin/traitimg-m01 selftest
-
-# Tests automatiques
-cd tests
-./run_tests.sh
+tests/run_tests.sh         # version C
+tests/run_tests_rust.sh    # version Rust, puis comparaison avec la version C
 ```
 
-### Version Rust
-```bash
-# Tests manuels
-bin/traitimg-m01-rs --list
-bin/traitimg-m01-rs selftest
+81 contrôles par version : les 29 cas de `tests/cases.json` (comptés comme un
+seul contrôle), chaque valeur et chaque borne annoncées par le manifeste, les
+codes d'erreur et le format de stdout. Les sorties attendues viennent de
+`tests/gen_cases.py`, qui les calcule en Python sans appeler les binaires.
 
-# Tests automatiques
-cd tests
-./run_tests_rust.sh
-```
+## Choix d'implémentation
 
-## 📊 Résultats des tests
+- **Image couleur** : `quantize` et `downsample` travaillent sur la luminance,
+  car le cahier des charges impose une sortie `result.pgm`. La luminance est
+  arrondie à 8 bits avant la suite du calcul.
+- **Canal `r`, `g` ou `b` demandé sur une image grise** : code 4.
+- **Paramètre inconnu, fourni deux fois, hors bornes ou mal écrit** : code 2.
+- **Statistiques** : déduites de l'histogramme, donc en temps linéaire.
+- **Effectif pair** : la médiane est la moyenne des deux valeurs centrales.
 
-### Version C
-- **Tests passés** : 10 / 10 ✅
-- **Dernière exécution** : 6 décembre 2024
-- **Couverture** : 100% des algorithmes obligatoires
+## Code de référence `imgio`
 
-### Version Rust  
-- **Tests passés** : 10 / 10 ✅
-- **Dernière exécution** : 7 décembre 2024
-- **Couverture** : 100% des algorithmes obligatoires
+M01 publie `imgio` dans `shared/imgio/` (C et Rust) et les images de test
+communes dans `shared/images/`. Les copies de `src/` et `rust/src/` sont
+identiques à ces fichiers.
 
-```bash
-cd tests
-./run_tests.sh       # Version C
-./run_tests_rust.sh  # Version Rust
-```
-
-## 🎯 Exemples d'utilisation
-
-Les deux versions (C et Rust) ont exactement la même interface :
+**Correction à recopier par tous les lots en C.** L'ancien `imgio.c` sautait
+tous les blancs après l'en-tête. Une image P5/P6 valide dont le premier octet
+vaut 9, 10, 13, 32 ou 35 était donc refusée. Il n'en saute plus qu'un, comme le
+demande la norme Netpbm et comme le faisait déjà `imgio.rs`. Pour en profiter :
 
 ```bash
-# Version C
-BIN=./bin/traitimg-m01
-
-# Version Rust (alternative)
-BIN=./bin/traitimg-m01-rs
-
-# Informations sur une image
-$BIN info --in image.pgm --out /tmp/result
-cat /tmp/result/info.json
-
-# Histogramme d'un canal
-$BIN histogram --in image.ppm --out /tmp/result --param channel=r
-
-# Statistiques
-$BIN stats --in image.pgm --out /tmp/result --param channel=gray
-
-# Conversion couleur → gris
-$BIN gray_from_rgb --in image.ppm --out /tmp/result
-
-# Extraction d'un canal
-$BIN channel_extract --in image.ppm --out /tmp/result --param channel=g
-
-# Quantification (4 bits = 16 niveaux)
-$BIN quantize --in image.pgm --out /tmp/result --param bits=4
-
-# Sous-échantillonnage (facteur 2)
-$BIN downsample --in image.pgm --out /tmp/result --param factor=2
+cp shared/imgio/imgio.c algos/mXX/src/
 ```
 
-## ⚠️ Limitations connues
+## Limites
 
-- **Médiane** : tri O(n²) peut être lent sur très grandes images (>4K)
-- **Formats** : seuls PGM/PPM sont supportés (pas de PNG, JPEG, etc.)
-- **Profondeur** : uniquement 8 bits par canal (0-255)
-- **Mémoire** : images chargées entièrement en RAM
-
-## 📝 Notes d'implémentation
-
-### Version C (terminée)
-- **Formats supportés** : PGM/PPM P2, P3, P5, P6
-- **Conversion RGB→Gris** : formule BT.601 (0.299R + 0.587G + 0.114B)
-- **Gestion des bords** : modes zero-padding, replicate, mirror dans `imgio.c`
-- **Tri médiane** : tri simple O(n²) pour clarté (acceptable pour images usuelles)
-- **Manifest** : JSON embarqué dans le binaire (pas de fichier externe)
-
-### Version Rust (terminée)
-- **Architecture** : identique à la version C (même interface CLI)
-- **Sécurité** : gestion mémoire sans pointeurs raw, pas de buffer overflow
-- **Performance** : compilation optimisée avec `--release`
-- **Portabilité** : code 100% safe Rust, cross-platform
-- **Tests** : même suite de 10 tests que la version C (tous passent ✅)
-
-### Code de référence partagé
-- `shared/imgio/imgio.{h,c}` : bibliothèque I/O complète (C)
-- `shared/images/*.p{gm,pm}` : images de test
-- **Bloqué** : installation rustup très lente (~5% après 10min)
-- **TODO** : Finaliser installation, compiler, tester
-- Sera implémenté dans un prochain commit
-
-## 📅 Journal de développement
-
-| Date | Action |
-|---|---|
-| 6 déc. 2024 | Configuration initiale du lot (manifest, build, structure) |
-| 6 déc. 2024 | Implémentation complète des 7 algorithmes obligatoires (C) |
-| 6 déc. 2024 | Publication code référence imgio + images test |
-| 6 déc. 2024 | Tests automatisés C : 10/10 ✅ |
-| 7 déc. 2024 | Implémentation complète Rust (7 algorithmes) |
-| 7 déc. 2024 | Tests automatisés Rust : 10/10 ✅ |
-
-## 🐛 Bugs connus
-
-Aucun bug connu. Les 20 tests automatisés passent (10 C + 10 Rust).
+- PGM/PPM 8 bits uniquement (`maxval` ≤ 255), sans mise à l'échelle si `maxval` < 255.
+- L'image est chargée entièrement en mémoire.

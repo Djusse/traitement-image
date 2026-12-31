@@ -18,6 +18,16 @@ Ce dossier contient le code de référence pour la lecture/écriture d'images PG
 - Gère les commentaires et espaces multiples
 - Conventions identiques C/Rust (mêmes résultats)
 
+## 🐛 Correction à recopier (`imgio.c`)
+
+La première version sautait tous les blancs après l'en-tête et refusait donc une
+image P5/P6 valide dont le premier octet vaut 9, 10, 13, 32 ou 35. Le fichier de
+ce dossier est corrigé. Si ta copie date d'avant, refais-la :
+
+```bash
+cp shared/imgio/imgio.c algos/mXX/src/
+```
+
 ## 📝 Responsable
 
 **Membre M01** : fournit ces fichiers lors du jalon S1.
