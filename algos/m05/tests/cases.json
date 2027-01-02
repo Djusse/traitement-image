@@ -1,0 +1,273 @@
+[
+  {
+    "name": "convolve — noyau par défaut (identité)",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — Sobel horizontal (somme nulle, négatifs -> 0)",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 3,
+      "kernel": "-1,0,1,-2,0,2,-1,0,1"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_sobel_x.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — moyenneur 3×3 normalisé, bord zero",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "zero"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_mean3_zero.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — moyenneur 3×3 normalisé, bord replicate",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "replicate"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_mean3_replicate.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — moyenneur 3×3 normalisé, bord mirror",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "mirror"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_mean3_mirror.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — moyenneur 3×3 normalisé, bord partial",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "kernel": "1,1,1,1,1,1,1,1,1",
+      "normalize": true,
+      "border": "partial"
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_mean3_partial.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — gaussien 5×5 du cours (/98 via normalize)",
+    "algo": "convolve",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 5,
+      "kernel": "1,2,3,2,1,2,6,8,6,2,3,8,10,8,3,2,6,8,6,2,1,2,3,2,1",
+      "normalize": true
+    },
+    "expected": {
+      "result.pgm": "tests/expected/convolve_gray_gauss5_cours.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "convolve — accentuation sur couleur (par canal)",
+    "algo": "convolve",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "kernel": "0,-1,0,-1,5,-1,0,-1,0"
+    },
+    "expected": {
+      "result.ppm": "tests/expected/convolve_color_sharpen.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mean — 3×3 par défaut",
+    "algo": "mean",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/mean_gray_3.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mean — 7×7 (flou plus fort)",
+    "algo": "mean",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 7
+    },
+    "expected": {
+      "result.pgm": "tests/expected/mean_gray_7.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "mean — 5×5 sur image couleur",
+    "algo": "mean",
+    "input": "tests/images/color.ppm",
+    "params": {
+      "ksize": 5
+    },
+    "expected": {
+      "result.ppm": "tests/expected/mean_color_5.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gaussian — 5×5, σ=1 (défaut)",
+    "algo": "gaussian",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_gray_5_1.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gaussian — 13×13, σ=2",
+    "algo": "gaussian",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 13,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_gray_13_2.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gaussian — image couleur, défaut",
+    "algo": "gaussian",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/gaussian_color_5_1.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "gaussian_separable — défaut = gaussian à ±1",
+    "algo": "gaussian_separable",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_gray_5_1.pgm"
+    },
+    "tolerance": 1
+  },
+  {
+    "name": "gaussian_separable — 13×13, σ=2 = gaussian à ±1",
+    "algo": "gaussian_separable",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "ksize": 13,
+      "sigma": 2.0
+    },
+    "expected": {
+      "result.pgm": "tests/expected/gaussian_gray_13_2.pgm"
+    },
+    "tolerance": 1
+  },
+  {
+    "name": "gaussian_separable — couleur = gaussian à ±1",
+    "algo": "gaussian_separable",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/gaussian_color_5_1.ppm"
+    },
+    "tolerance": 1
+  },
+  {
+    "name": "sharpen — défaut (amount 1, 5×5, σ=1)",
+    "algo": "sharpen",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/sharpen_gray_1.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sharpen — amount 2.5, 7×7, σ=1.5",
+    "algo": "sharpen",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "amount": 2.5,
+      "ksize": 7,
+      "sigma": 1.5
+    },
+    "expected": {
+      "result.pgm": "tests/expected/sharpen_gray_2.5_7_1.5.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sharpen — amount 0 = image d'origine",
+    "algo": "sharpen",
+    "input": "tests/images/gray.pgm",
+    "params": {
+      "amount": 0
+    },
+    "expected": {
+      "result.pgm": "tests/images/gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "sharpen — image couleur, défaut",
+    "algo": "sharpen",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/sharpen_color_1.ppm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "emboss — image en niveaux de gris",
+    "algo": "emboss",
+    "input": "tests/images/gray.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/emboss_gray.pgm"
+    },
+    "tolerance": 0
+  },
+  {
+    "name": "emboss — image couleur",
+    "algo": "emboss",
+    "input": "tests/images/color.ppm",
+    "params": {},
+    "expected": {
+      "result.ppm": "tests/expected/emboss_color.ppm"
+    },
+    "tolerance": 0
+  }
+]

@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "group": "M05",
+  "owner": "Joel Taba",
+  "binary": "traitimg-m05",
+  "language": "c",
+  "algorithms": [
+    {
+      "id": "convolve",
+      "label": "Convolution (noyau personnalisé)",
+      "chapter": 3,
+      "summary": "Applique un noyau ksize×ksize fourni ligne par ligne : chaque pixel devient la somme pondérée de son voisinage. Permet d'essayer n'importe quel filtre linéaire (lissage, accentuation, dérivée…).",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image convoluée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du noyau (impaire)", "type": "int",
+          "default": 3, "min": 1, "max": 15, "step": 2 },
+        { "name": "kernel", "label": "Noyau : ksize² nombres, ligne par ligne, séparés par des virgules", "type": "string",
+          "default": "0,0,0,0,1,0,0,0,0" },
+        { "name": "normalize", "label": "Diviser par la somme des coefficients", "type": "bool",
+          "default": false },
+        { "name": "border", "label": "Gestion des bords", "type": "enum",
+          "values": ["zero", "replicate", "mirror", "partial"], "default": "replicate" }
+      ],
+      "notes": "Corrélation (masque non retourné, convention OpenCV). Le noyau doit contenir exactement ksize² valeurs (point décimal). Les résultats négatifs sont ramenés à 0, ceux > 255 à 255. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "mean",
+      "label": "Filtre moyenneur",
+      "chapter": 3,
+      "summary": "Remplace chaque pixel par la moyenne de son voisinage k×k (tous les coefficients valent 1/k²). Lisse l'image et réduit le bruit, mais floute les contours.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image lissée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du voisinage (impaire)", "type": "int",
+          "default": 3, "min": 3, "max": 15, "step": 2 }
+      ],
+      "notes": "Bords répliqués. Plus ksize est grand, plus le flou est fort. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "gaussian",
+      "label": "Filtre gaussien",
+      "chapter": 3,
+      "summary": "Lissage pondéré : les voisins proches comptent plus que les lointains, selon une gaussienne G(u,v) = exp(−(u²+v²)/(2σ²)) normalisée à 1. Réduit le bruit en floutant moins les contours que le moyenneur.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image lissée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du noyau (impaire)", "type": "int",
+          "default": 5, "min": 3, "max": 15, "step": 2 },
+        { "name": "sigma", "label": "Écart-type σ", "type": "float",
+          "default": 1.0, "min": 0.1, "max": 10, "step": 0.1 }
+      ],
+      "notes": "Bords répliqués. Pour que le noyau ne coupe pas la gaussienne, choisir ksize ≈ 6σ+1 (σ=1 → 7, σ=2 → 13) ; un ksize trop petit tronque la cloche et rapproche le résultat du moyenneur. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "gaussian_separable",
+      "label": "Filtre gaussien séparable",
+      "chapter": 3,
+      "summary": "Même lissage que le filtre gaussien, mais calculé en deux passes 1D (lignes puis colonnes), car la gaussienne 2D est le produit de deux gaussiennes 1D. 2k multiplications par pixel au lieu de k² : bien plus rapide pour les grands noyaux.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image lissée" }
+      ],
+      "params": [
+        { "name": "ksize", "label": "Taille du noyau (impaire)", "type": "int",
+          "default": 5, "min": 3, "max": 15, "step": 2 },
+        { "name": "sigma", "label": "Écart-type σ", "type": "float",
+          "default": 1.0, "min": 0.1, "max": 10, "step": 0.1 }
+      ],
+      "notes": "Résultat identique à gaussian à ±1 niveau près (seul l'ordre des calculs flottants change). Le résultat intermédiaire reste en double : un seul arrondi, à la fin. Bords répliqués. Sur une image couleur (PPM), chaque canal est filtré et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "sharpen",
+      "label": "Accentuation (masque flou)",
+      "chapter": 3,
+      "summary": "Renforce les contours et les détails : out = in + amount·(in − flou gaussien). La différence in − flou ne contient que les détails (hautes fréquences) ; on les rajoute à l'image. Les zones uniformes ne changent pas.",
+      "status": "obligatoire",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image accentuée" }
+      ],
+      "params": [
+        { "name": "amount", "label": "Intensité de l'accentuation", "type": "float",
+          "default": 1.0, "min": 0, "max": 5, "step": 0.1 },
+        { "name": "ksize", "label": "Taille du noyau gaussien (impaire)", "type": "int",
+          "default": 5, "min": 3, "max": 15, "step": 2 },
+        { "name": "sigma", "label": "Écart-type σ du flou", "type": "float",
+          "default": 1.0, "min": 0.1, "max": 10, "step": 0.1 }
+      ],
+      "notes": "amount = 0 rend l'image d'origine. Un grand amount crée des halos autour des contours et amplifie le bruit. Un grand σ accentue des détails plus larges. Calcul entièrement en double, un seul arrondi final (valeurs ramenées à 0..255). Bords répliqués. Sur une image couleur (PPM), chaque canal est traité et la sortie s'appelle result.ppm."
+    },
+    {
+      "id": "emboss",
+      "label": "Relief (emboss)",
+      "chapter": 3,
+      "summary": "Effet de bas-relief : noyau [[-2,-1,0],[-1,1,1],[0,1,2]] (dérivée diagonale + pixel central) puis décalage +128 pour rendre visibles les réponses négatives. Les contours ressortent clairs d'un côté et en ombre de l'autre.",
+      "status": "bonus",
+      "input": "any",
+      "outputs": [
+        { "file": "result.pgm", "type": "gray", "label": "Image en relief" }
+      ],
+      "params": [],
+      "notes": "Démonstration de noyau non normalisé : sa somme vaut 1, il garde donc l'image et lui ajoute le relief. Avec le décalage +128, toute zone plus claire que 127 sature à 255 (blanc) ; l'effet se voit surtout dans les zones sombres. Bords répliqués. Sur une image couleur (PPM), chaque canal est traité et la sortie s'appelle result.ppm."
+    }
+  ]
+}
