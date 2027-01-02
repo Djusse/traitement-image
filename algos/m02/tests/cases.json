@@ -388,5 +388,15 @@
       "result.pgm": "tests/expected/contrast_linear_gray.pgm"
     },
     "tolerance": 0
+  },
+  {
+    "name": "invert — entrée dont le premier pixel vaut 9 (non-régression imgio)",
+    "algo": "invert",
+    "input": "tests/expected/gamma_gray_2.2.pgm",
+    "params": {},
+    "expected": {
+      "result.pgm": "tests/expected/invert_gamma_2.2.pgm"
+    },
+    "tolerance": 0
   }
 ]

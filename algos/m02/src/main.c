@@ -164,6 +164,25 @@ static void selftest_io(void) {
         img_free(a); img_free(b);
         remove(path);
     }
+
+    /* Non-régression du bug imgio corrigé par M01 (302048e) : un premier
+     * pixel valant un « blanc » (9, 10, 13, 32) ou '#' (35) était avalé
+     * comme séparateur et l'image rejetée. */
+    const unsigned char tricky[] = { 9, 10, 13, 32, 35 };
+    int ok = 1;
+    for (size_t i = 0; i < sizeof tricky; i++)
+        for (int c = 1; c <= 3; c += 2) {
+            char path[128];
+            snprintf(path, sizeof path, "%s/ws.%s", dir, c == 1 ? "pgm" : "ppm");
+            Image *a = make_pattern(5, 3, c);
+            if (!a) { ok = 0; continue; }
+            a->px[0] = tricky[i];
+            Image *b = img_write(path, a) ? img_read(path) : NULL;
+            if (!same_image(a, b)) ok = 0;
+            img_free(a); img_free(b);
+            remove(path);
+        }
+    CHECK(ok, "premier pixel 9, 10, 13, 32 ou 35 relu correctement (PGM et PPM)");
     rmdir(dir);
 }
 

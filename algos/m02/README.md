@@ -83,11 +83,6 @@ bin/traitimg-m02 stretch_auto --in tests/images/gray_outliers.pgm --out /tmp/out
 
 ## ⚠️ Limitations connues
 
-- `src/imgio.c` (copie non modifiable de `shared/imgio/`) saute tous les
-  blancs après l'en-tête P5/P6 : une image dont le premier pixel vaut 9, 10,
-  13, 32 ou 35 est mal lue (code 3). Signalé à M01. Cas réel : `gamma` avec
-  γ = 2.2 sur `tests/images/gray.pgm` produit une image dont le premier pixel
-  vaut 9 ; elle ne peut plus servir d'entrée ni de référence.
 - `contrast_linear` : une image uniforme (min = max) est recopiée telle quelle
   (pas de dynamique à étirer, division par zéro évitée).
 - `contrast_saturate` : `smin >= smax` est refusé (code 2). Des bornes hors de
@@ -123,3 +118,4 @@ bin/traitimg-m02 stretch_auto --in tests/images/gray_outliers.pgm --out /tmp/out
 | 2026-12-23 | `hist_match` — 8/8 algorithmes obligatoires terminés |
 | 2026-12-23 | `lut_demo` (bonus) |
 | 2026-12-23 | `stretch_auto` (bonus) — lot complet, 10/10 |
+| 2026-12-31 | `src/imgio.c` : recopie de la version corrigée de `shared/imgio` (M01, 302048e) : un premier pixel valant 9, 10, 13, 32 ou 35 est désormais lu correctement (ex. la sortie `gamma` γ = 2.2) ; selftest et cas de test de non-régression |
